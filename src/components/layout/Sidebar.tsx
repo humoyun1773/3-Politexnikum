@@ -59,7 +59,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   return (
     <aside
       className={cn(
-        'flex flex-col h-full bg-white dark:bg-zinc-900 rounded-2xl overflow-hidden border border-slate-200/80 dark:border-zinc-800 select-none shrink-0 transition-all duration-300 ease-in-out relative z-30 shadow-sm',
+        'flex flex-col h-full bg-white/65 dark:bg-zinc-950/55 backdrop-blur-xl rounded-3xl overflow-hidden border border-white/40 dark:border-white/10 select-none shrink-0 transition-all duration-300 ease-in-out relative z-30 shadow-lg',
         collapsed ? 'w-[72px]' : 'w-64',
         className
       )}
@@ -67,7 +67,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {/* Brand Header */}
       <div
         className={cn(
-          'h-16 flex items-center border-b border-slate-100 dark:border-zinc-800/80 transition-all shrink-0',
+          'h-16 flex items-center border-b border-white/30 dark:border-white/10 transition-all shrink-0',
           collapsed ? 'justify-center px-2' : 'justify-between px-4'
         )}
       >

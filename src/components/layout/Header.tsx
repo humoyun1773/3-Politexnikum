@@ -82,7 +82,7 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <>
-      <header className="h-16 px-4 sm:px-5 bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200/80 dark:border-zinc-800 z-20 flex items-center justify-between gap-4 transition-colors duration-200 shadow-sm shrink-0">
+      <header className="h-16 px-4 sm:px-5 bg-white/65 dark:bg-zinc-950/55 backdrop-blur-xl rounded-3xl border border-white/40 dark:border-white/10 z-20 flex items-center justify-between gap-4 transition-colors duration-200 shadow-lg shrink-0">
         {/* Left: Sidebar Toggle & Page Title */}
         <div className="flex items-center gap-2.5 sm:gap-3">
           {/* Mobile drawer toggle */}
