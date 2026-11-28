@@ -148,28 +148,6 @@ export const DashboardPage: React.FC = () => {
         description="3-Politexnikum talabalar dashboardi - GPA, dars jadvali, baholar va topshiriqlar statistikasi."
       />
 
-      {/* Hero Welcome Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-blue-700 via-indigo-700 to-violet-800 p-6 sm:p-8 text-white shadow-xl shadow-indigo-600/15">
-        <div className="absolute top-0 right-0 -mt-12 -mr-12 h-72 w-72 rounded-full bg-white/10 blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-1/3 -mb-12 h-56 w-56 rounded-full bg-cyan-400/15 blur-2xl pointer-events-none" />
-
-        <div className="relative z-10 max-w-2xl space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-xs font-semibold text-white/95">
-            <Sparkles className="h-3.5 w-3.5 text-amber-300" />
-            <span>3-Politexnikum Talabalar Portali</span>
-            {student?.group && <span>• Guruh: {student.group}</span>}
-          </div>
-
-          <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
-            Assalomu alaykum, {student?.first_name || 'Talaba'}! 👋
-          </h1>
-
-          <p className="text-xs sm:text-sm text-blue-100/90 leading-relaxed max-w-xl">
-            O'quv jarayoni tahlili, dars jadvali va topshiriqlar nazorati bitta oynada. Barcha ma'lumotlar real vaqtda yangilanmoqda.
-          </p>
-        </div>
-      </div>
-
       {/* 4 Key Stat Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* GPA */}
