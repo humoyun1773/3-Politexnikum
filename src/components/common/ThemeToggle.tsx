@@ -17,9 +17,9 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({ className }) => {
       className={cn(
         "relative group inline-flex items-center justify-center h-10 w-10 rounded-2xl transition-all duration-300 outline-none cursor-pointer active:scale-90",
         // Light mode button styling
-        "bg-white hover:bg-violet-50/80 border border-slate-200/80 text-violet-600 shadow-sm hover:shadow-md hover:border-violet-300",
+        "bg-white/40 hover:bg-white/60 border border-white/40 text-violet-600 shadow-xs",
         // Dark mode button styling
-        "dark:bg-[#160E28] dark:hover:bg-[#23163E] dark:border-violet-500/35 dark:text-amber-400 dark:shadow-[0_0_20px_-3px_rgba(139,92,246,0.35)]",
+        "dark:bg-white/5 dark:hover:bg-white/15 dark:border-white/10 dark:text-amber-400",
         className
       )}
       title={isDark ? "Yorug' rejimga o'tish (Light mode)" : "Qorong'i rejimga o'tish (Dark mode)"}

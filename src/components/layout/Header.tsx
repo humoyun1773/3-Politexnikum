@@ -125,13 +125,13 @@ export const Header: React.FC<HeaderProps> = ({
         <button
           type="button"
           onClick={() => setSearchOpen(true)}
-          className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50/80 dark:bg-zinc-800/60 hover:bg-slate-100 dark:hover:bg-zinc-800 text-muted-foreground text-xs sm:text-sm max-w-xs md:max-w-md w-full transition-colors cursor-pointer text-left"
+          className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl border border-white/40 dark:border-white/10 bg-white/45 dark:bg-white/5 hover:bg-white/65 dark:hover:bg-white/10 text-muted-foreground text-xs sm:text-sm max-w-xs md:max-w-md w-full transition-colors cursor-pointer text-left"
         >
-          <Search className="h-4 w-4 shrink-0 text-slate-400" />
-          <span className="truncate flex-1 text-slate-500 dark:text-zinc-400">
+          <Search className="h-4 w-4 shrink-0 text-slate-500 dark:text-zinc-400" />
+          <span className="truncate flex-1 text-slate-600 dark:text-zinc-300">
             Fanlar, darslar, topshiriqlar...
           </span>
-          <kbd className="hidden sm:inline-flex h-5 select-none items-center gap-1 rounded-md border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-1.5 font-mono text-[10px] font-medium text-muted-foreground">
+          <kbd className="hidden sm:inline-flex h-5 select-none items-center gap-1 rounded-md border border-white/40 dark:border-white/15 bg-white/50 dark:bg-white/10 px-1.5 font-mono text-[10px] font-medium text-muted-foreground">
             ⌘K
           </kbd>
         </button>
@@ -144,16 +144,16 @@ export const Header: React.FC<HeaderProps> = ({
               <Button
                 variant="ghost"
                 size="icon"
-                className="relative h-9 w-9 rounded-xl hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer"
+                className="relative h-9 w-9 rounded-xl bg-white/40 dark:bg-white/5 border border-white/30 dark:border-white/10 hover:bg-white/60 dark:hover:bg-white/15 cursor-pointer"
                 aria-label="Xabarnomalar"
               >
-                <Bell className="h-4.5 w-4.5 text-slate-600 dark:text-zinc-300" />
+                <Bell className="h-4.5 w-4.5 text-slate-700 dark:text-zinc-200" />
                 {unreadCount > 0 && (
                   <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-rose-500" />
                 )}
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-80 p-0 rounded-2xl shadow-xl border-slate-200 dark:border-zinc-800 overflow-hidden bg-white dark:bg-zinc-900">
+            <DropdownMenuContent align="end" className="w-80 p-0 rounded-2xl shadow-xl border-white/40 dark:border-white/15 overflow-hidden bg-white/80 dark:bg-zinc-950/80 backdrop-blur-2xl">
               <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-800/40">
                 <div className="flex items-center gap-2">
                   <span className="font-semibold text-sm">Xabarnomalar</span>
@@ -214,17 +214,17 @@ export const Header: React.FC<HeaderProps> = ({
           {/* User Profile Menu */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button className="flex items-center gap-2 p-1 pl-1.5 pr-2 rounded-xl hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors outline-none cursor-pointer">
-                <Avatar className="h-8 w-8 ring-1 ring-slate-200 dark:ring-zinc-700">
+              <button className="flex items-center gap-2 p-1 pl-1.5 pr-2 rounded-xl bg-white/40 dark:bg-white/5 border border-white/30 dark:border-white/10 hover:bg-white/60 dark:hover:bg-white/15 transition-colors outline-none cursor-pointer">
+                <Avatar className="h-8 w-8 ring-1 ring-white/40 dark:ring-white/20">
                   <AvatarImage src={user?.avatar} alt={user?.first_name} />
                   <AvatarFallback className="bg-primary/10 text-primary font-bold text-xs">
                     {user?.first_name?.[0] || 'T'}
                   </AvatarFallback>
                 </Avatar>
-                <ChevronDown className="h-3.5 w-3.5 text-slate-400 hidden sm:block" />
+                <ChevronDown className="h-3.5 w-3.5 text-slate-500 dark:text-zinc-400 hidden sm:block" />
               </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56 rounded-2xl p-1.5 shadow-xl border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900">
+            <DropdownMenuContent align="end" className="w-56 rounded-2xl p-1.5 shadow-xl border-white/40 dark:border-white/15 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-2xl">
               <DropdownMenuLabel className="font-normal px-2.5 py-2">
                 <div className="flex flex-col space-y-1">
                   <p className="text-sm font-semibold leading-none">{user?.first_name} {user?.last_name}</p>
