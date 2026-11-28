@@ -331,7 +331,7 @@ export const DashboardPage: React.FC = () => {
                 urgentAssignments.map((assignment) => (
                   <div
                     key={assignment.id}
-                    className="flex flex-col sm:flex-row sm:items-center justify-between p-3.5 rounded-xl border border-border/70 bg-card hover:border-primary/40 hover:bg-muted/20 transition-all gap-3"
+                    className="flex flex-col sm:flex-row sm:items-center justify-between p-3.5 rounded-xl border border-white/30 dark:border-white/10 bg-white/40 dark:bg-white/5 hover:border-primary/40 hover:bg-white/60 dark:hover:bg-white/10 transition-all gap-3"
                   >
                     <div className="space-y-1 min-w-0">
                       <div className="flex items-center gap-2">
