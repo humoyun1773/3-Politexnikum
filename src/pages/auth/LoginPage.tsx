@@ -82,7 +82,7 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen w-full flex items-center justify-center p-4 relative overflow-hidden bg-[#FAF9FE] dark:bg-[#08040F] transition-colors duration-300">
+    <div className="min-h-screen w-full flex items-center justify-center p-4 relative overflow-hidden bg-[linear-gradient(135deg,#A78BFA,#67E8F9)] dark:bg-[linear-gradient(135deg,#312E81,#164E63)] transition-colors duration-300">
       <SEO
         title="Kirish | 3-Politexnikum"
         description="3-Politexnikum talabalar axborot boshqaruv tizimiga kirish."
