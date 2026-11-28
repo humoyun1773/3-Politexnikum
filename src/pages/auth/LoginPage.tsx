@@ -89,7 +89,7 @@ export const LoginPage: React.FC = () => {
       />
 
       {/* Instant 1-Click Floating Theme Toggle */}
-      <div className="fixed top-5 right-5 z-50 flex items-center gap-2.5 bg-white/90 dark:bg-[#150F24]/90 backdrop-blur-xl p-1.5 pl-3.5 rounded-2xl border border-slate-200/80 dark:border-violet-500/35 shadow-lg shadow-purple-500/5 transition-all">
+      <div className="fixed top-5 right-5 z-50 flex items-center gap-2.5 bg-white/55 dark:bg-zinc-950/45 backdrop-blur-xl p-1.5 pl-3.5 rounded-2xl border border-white/50 dark:border-white/15 shadow-lg transition-all">
         <span className="text-xs font-semibold text-slate-600 dark:text-slate-300 select-none hidden sm:inline">
           {isDark ? "Qorong'i rejim" : "Yorug' rejim"}
         </span>
@@ -187,14 +187,14 @@ export const LoginPage: React.FC = () => {
       <div className="w-full max-w-[430px] relative z-10">
         <div className={cn(
           "relative overflow-hidden rounded-[32px] transition-all duration-300",
-          // Light Mode card style
-          "bg-white/95 border border-purple-100 shadow-[0_20px_50px_rgba(139,92,246,0.12)]",
-          // Dark Mode card style (glassmorphism with glowing border)
-          "dark:bg-[#120B22]/80 dark:backdrop-blur-2xl dark:border-violet-500/35 dark:shadow-[0_0_55px_-5px_rgba(147,51,234,0.32)]"
+          // Light Mode transparent glass card style
+          "bg-white/55 backdrop-blur-2xl border border-white/60 shadow-[0_20px_50px_rgba(31,38,135,0.12)]",
+          // Dark Mode transparent glass card style
+          "dark:bg-zinc-950/45 dark:backdrop-blur-2xl dark:border-white/15 dark:shadow-[0_0_55px_-5px_rgba(0,0,0,0.45)]"
         )}>
 
-          {/* Top-right corner accent quarter-circle (Light mode only, matching screenshot) */}
-          <div className="absolute top-0 right-0 w-24 h-24 bg-purple-200/50 rounded-bl-[44px] pointer-events-none dark:hidden transition-opacity" />
+          {/* Top-right corner accent quarter-circle (Light mode only) */}
+          <div className="absolute top-0 right-0 w-24 h-24 bg-white/30 rounded-bl-[44px] pointer-events-none dark:hidden transition-opacity" />
 
           <div className="p-7 sm:p-9 space-y-6 relative z-10">
             {/* 1. BRAND HEADER (Ultra-sleek modern dual-triangle glyph + 3-Politexnikum) */}
@@ -247,7 +247,7 @@ export const LoginPage: React.FC = () => {
             <form onSubmit={handleSubmit} className="space-y-4">
               {/* Username Input */}
               <div className="relative group">
-                <User className="absolute left-4 top-3.5 h-[18px] w-[18px] text-slate-400 group-focus-within:text-violet-600 dark:group-focus-within:text-violet-400 pointer-events-none transition-colors" />
+                <User className="absolute left-4 top-3.5 h-[18px] w-[18px] text-slate-500 dark:text-slate-400 group-focus-within:text-violet-600 dark:group-focus-within:text-violet-400 pointer-events-none transition-colors" />
                 <Input
                   type="text"
                   value={username}
@@ -255,8 +255,8 @@ export const LoginPage: React.FC = () => {
                   placeholder="Foydalanuvchi nomi"
                   className={cn(
                     "pl-11 h-12 rounded-2xl text-sm transition-all duration-200",
-                    "bg-[#FAFAFD] border-slate-200 text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20",
-                    "dark:bg-[#1B142D]/70 dark:border-violet-500/20 dark:text-white dark:placeholder:text-slate-400 dark:focus:border-violet-500 dark:focus:bg-[#201836]"
+                    "bg-white/60 border-white/60 text-slate-900 placeholder:text-slate-500 focus:bg-white/85 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20",
+                    "dark:bg-white/5 dark:border-white/15 dark:text-white dark:placeholder:text-slate-400 dark:focus:border-violet-500 dark:focus:bg-white/10"
                   )}
                   required
                   autoFocus
@@ -265,7 +265,7 @@ export const LoginPage: React.FC = () => {
 
               {/* Password Input */}
               <div className="relative group">
-                <Lock className="absolute left-4 top-3.5 h-[18px] w-[18px] text-slate-400 group-focus-within:text-violet-600 dark:group-focus-within:text-violet-400 pointer-events-none transition-colors" />
+                <Lock className="absolute left-4 top-3.5 h-[18px] w-[18px] text-slate-500 dark:text-slate-400 group-focus-within:text-violet-600 dark:group-focus-within:text-violet-400 pointer-events-none transition-colors" />
                 <Input
                   type={showPassword ? 'text' : 'password'}
                   value={password}
@@ -273,8 +273,8 @@ export const LoginPage: React.FC = () => {
                   placeholder="Parol"
                   className={cn(
                     "pl-11 pr-11 h-12 rounded-2xl text-sm transition-all duration-200",
-                    "bg-[#FAFAFD] border-slate-200 text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20",
-                    "dark:bg-[#1B142D]/70 dark:border-violet-500/20 dark:text-white dark:placeholder:text-slate-400 dark:focus:border-violet-500 dark:focus:bg-[#201836]"
+                    "bg-white/60 border-white/60 text-slate-900 placeholder:text-slate-500 focus:bg-white/85 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20",
+                    "dark:bg-white/5 dark:border-white/15 dark:text-white dark:placeholder:text-slate-400 dark:focus:border-violet-500 dark:focus:bg-white/10"
                   )}
                   required
                 />
