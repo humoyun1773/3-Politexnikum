@@ -53,7 +53,7 @@ export const DashboardLayout: React.FC = () => {
   const title = getPageTitle(location.pathname);
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-slate-100/80 dark:bg-zinc-950 p-2 sm:p-3 gap-2 sm:gap-3 transition-colors duration-200">
+    <div className="flex h-screen w-screen overflow-hidden bg-[linear-gradient(135deg,#A78BFA,#67E8F9)] dark:bg-[linear-gradient(135deg,#312E81,#164E63)] p-2 sm:p-3 gap-2 sm:gap-3 transition-colors duration-200">
       {/* Desktop Collapsible Rounded Sidebar */}
       <Sidebar
         collapsed={isCollapsed}
