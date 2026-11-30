@@ -56,15 +56,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const profile = await profileService.getProfile();
         setUser(profile);
       } catch (err: any) {
-        if (err?.response?.status === 401) {
+        if (err?.response?.status === 401 || err?.response?.status === 403) {
+          // Token invalid or expired — log out
           authService.logout();
           setIsAuthenticated(false);
           setUser(null);
-        } else {
-          // Fallback to demo user if backend is offline
-          const savedDemo = localStorage.getItem('demo_user_profile');
-          setUser(savedDemo ? JSON.parse(savedDemo) : DEMO_USER);
         }
+        // If network error, keep authenticated but user will be null
+        // Pages will show loading/empty state until reconnected
       }
     } else {
       setIsAuthenticated(false);
@@ -92,18 +91,26 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const login = async (credentials: { username: string; password: string }) => {
-    setIsLoading(true);
     if (credentials.username.toLowerCase() === 'demo') {
       await loginAsDemo();
       return;
     }
 
+    setIsLoading(true);
     try {
       await authService.login(credentials);
       localStorage.removeItem('is_demo_mode');
       setIsAuthenticated(true);
-      const profile = await profileService.getProfile();
-      setUser(profile);
+      try {
+        const profile = await profileService.getProfile();
+        setUser(profile);
+      } catch {
+        // profile fetch failed but login succeeded — keep authenticated
+      }
+    } catch (err) {
+      setIsAuthenticated(false);
+      setUser(null);
+      throw err; // re-throw so LoginPage can catch and show error message
     } finally {
       setIsLoading(false);
     }
