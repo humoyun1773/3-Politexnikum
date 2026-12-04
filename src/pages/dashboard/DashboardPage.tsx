@@ -30,6 +30,7 @@ import {
   announcementsService,
 } from '@/services';
 import { DashboardData, Lesson, Grade, Assignment, Goal, Announcement } from '@/types';
+import { isAssignmentSubmitted } from '@/types/assignments.types';
 import { formatDate, formatTime } from '@/lib/utils';
 import { TeacherDashboardPage } from './TeacherDashboardPage';
 import {
@@ -138,7 +139,7 @@ export const DashboardPage: React.FC = () => {
         }))
       : [];
 
-  const urgentAssignments = assignments.filter((a) => !a.submitted).slice(0, 4);
+  const urgentAssignments = assignments.filter((a) => !isAssignmentSubmitted(a)).slice(0, 4);
 
   // Profile data from API
   const student = data?.profile || user;

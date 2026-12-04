@@ -1,5 +1,21 @@
 export * as OpenAPI from './openapi.types';
-export * from './openapi.types';
+export type {
+  CategoryEnum,
+  KindEnum,
+  StatusEnum,
+  WeekdayEnum,
+  Announcement,
+  AttendanceItem,
+  Book,
+  Goal,
+  PatchedGoal,
+  Grade,
+  Lesson,
+  Notification,
+  PatchedNotification,
+  TokenObtainPair,
+  TokenRefresh,
+} from './openapi.types';
 export * from './auth.types';
 export * from './schedule.types';
 export * from './grades.types';

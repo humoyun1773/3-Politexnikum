@@ -27,9 +27,7 @@ export interface Assignment {
   kind_display: string;
   due_date: string;
   days_left: string;
-  submitted: string | boolean;
-  description?: string;
-  max_score?: number;
+  submitted: string;
 }
 
 export interface AttendanceItem {
@@ -57,8 +55,6 @@ export interface ChatMessage {
   sender_name: string;
   text: string;
   created_at: string;
-  avatar?: string;
-  is_me?: boolean;
 }
 
 export interface Goal {

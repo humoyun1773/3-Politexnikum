@@ -14,7 +14,7 @@ import {
 } from '@/components/ui/dialog';
 import { SEO } from '@/components/common/SEO';
 import { assignmentsService } from '@/services/assignments.service';
-import { Assignment } from '@/types/assignments.types';
+import { Assignment, isAssignmentSubmitted } from '@/types/assignments.types';
 import { formatDate } from '@/lib/utils';
 
 export const AssignmentsPage: React.FC = () => {
@@ -62,7 +62,7 @@ export const AssignmentsPage: React.FC = () => {
       });
       setSubmitSuccess(true);
       setAssignments((prev) =>
-        prev.map((a) => (a.id === selectedAssignment.id ? { ...a, submitted: true } : a))
+        prev.map((a) => (a.id === selectedAssignment.id ? { ...a, submitted: 'true' } : a))
       );
       setTimeout(() => {
         setSelectedAssignment(null);
@@ -76,8 +76,8 @@ export const AssignmentsPage: React.FC = () => {
   };
 
   const filteredAssignments = assignments.filter((a) => {
-    if (filter === 'active') return !a.submitted;
-    if (filter === 'submitted') return !!a.submitted;
+    if (filter === 'active') return !isAssignmentSubmitted(a);
+    if (filter === 'submitted') return isAssignmentSubmitted(a);
     return true;
   });
 
@@ -131,7 +131,7 @@ export const AssignmentsPage: React.FC = () => {
                 : 'text-muted-foreground hover:text-foreground'
             }`}
           >
-            Faol ({assignments.filter((a) => !a.submitted).length})
+            Faol ({assignments.filter((a) => !isAssignmentSubmitted(a)).length})
           </button>
           <button
             onClick={() => setFilter('submitted')}
@@ -141,7 +141,7 @@ export const AssignmentsPage: React.FC = () => {
                 : 'text-muted-foreground hover:text-foreground'
             }`}
           >
-            Topshirilgan ({assignments.filter((a) => a.submitted).length})
+            Topshirilgan ({assignments.filter((a) => isAssignmentSubmitted(a)).length})
           </button>
         </div>
       </div>
@@ -166,7 +166,7 @@ export const AssignmentsPage: React.FC = () => {
             <Card
               key={assignment.id}
               className={`hover:border-primary/50 transition-all rounded-2xl shadow-sm ${
-                assignment.submitted ? 'bg-card/60' : 'bg-card'
+                isAssignmentSubmitted(assignment) ? 'bg-card/60' : 'bg-card'
               }`}
             >
               <CardHeader className="pb-3">
@@ -196,12 +196,12 @@ export const AssignmentsPage: React.FC = () => {
                   </span>
                   <span
                     className={`font-semibold ${
-                      assignment.submitted
+                      isAssignmentSubmitted(assignment)
                         ? 'text-emerald-500'
                         : 'text-amber-500'
                     }`}
                   >
-                    {assignment.submitted ? 'Topshirilgan' : assignment.days_left}
+                    {isAssignmentSubmitted(assignment) ? 'Topshirilgan' : assignment.days_left}
                   </span>
                 </div>
 
@@ -210,7 +210,7 @@ export const AssignmentsPage: React.FC = () => {
                     Maksimal ball: <strong className="text-foreground">{assignment.max_score || 100}</strong>
                   </span>
 
-                  {assignment.submitted ? (
+                  {isAssignmentSubmitted(assignment) ? (
                     <Badge variant="success" className="gap-1 py-1 px-3">
                       <CheckCircle2 className="h-3.5 w-3.5" /> Qabul qilingan
                     </Badge>

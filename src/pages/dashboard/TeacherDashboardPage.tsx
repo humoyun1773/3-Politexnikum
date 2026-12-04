@@ -8,6 +8,7 @@ import { useAuth } from '@/context/AuthContext';
 import { announcementsService, assignmentsService, dashboardService, scheduleService, attendanceService } from '@/services';
 import { Announcement, Assignment, DashboardData, Lesson } from '@/types';
 import { TeacherGroup } from '@/types/attendance.types';
+import { isAssignmentSubmitted } from '@/types/assignments.types';
 
 export const TeacherDashboardPage: React.FC = () => {
   const { user } = useAuth();
@@ -38,7 +39,7 @@ export const TeacherDashboardPage: React.FC = () => {
     return () => { active = false; };
   }, []);
 
-  const pendingAssignments = assignments.filter((assignment) => !assignment.submitted).length;
+  const pendingAssignments = assignments.filter((assignment) => !isAssignmentSubmitted(assignment)).length;
   const totalStudents = groups.reduce((sum, group) => sum + (group.students_count || 0), 0);
   const statCards = [
     { label: 'Biriktirilgan guruhlar', value: groups.length, caption: 'Faol guruhlar', icon: Users, color: 'from-blue-600 to-indigo-600', href: '/attendance' },
