@@ -286,7 +286,7 @@ export const ProfilePage: React.FC = () => {
 
       {/* Unified Tabs Controller */}
       <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-6">
-        <TabsList className="bg-muted/70 p-1 rounded-2xl h-11 w-full sm:w-auto grid grid-cols-3 max-w-md shadow-xs">
+        <TabsList className="bg-muted/70 p-1 rounded-2xl h-auto min-h-11 w-full sm:w-auto grid grid-cols-3 max-w-md shadow-xs">
           <TabsTrigger value="profile" className="rounded-xl text-xs sm:text-sm font-semibold gap-2">
             <User className="h-4 w-4" />
             <span>Profil</span>
@@ -603,7 +603,7 @@ export const ProfilePage: React.FC = () => {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 min-[380px]:grid-cols-3 gap-3">
                   <button
                     type="button"
                     onClick={() => setTheme('light')}

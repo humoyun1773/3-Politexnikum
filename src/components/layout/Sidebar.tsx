@@ -59,7 +59,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   return (
     <aside
       className={cn(
-        'flex flex-col h-full bg-white/65 dark:bg-zinc-950/55 backdrop-blur-xl rounded-3xl overflow-hidden border border-white/40 dark:border-white/10 select-none shrink-0 transition-all duration-300 ease-in-out relative z-30 shadow-lg',
+        'flex flex-col h-full bg-white/20 dark:bg-white/5 backdrop-blur-2xl rounded-3xl overflow-hidden border border-white/30 dark:border-white/10 select-none shrink-0 transition-all duration-300 ease-in-out relative z-30 shadow-[0_18px_45px_rgba(15,23,42,0.28),0_5px_16px_rgba(59,130,246,0.14)] dark:shadow-[0_22px_55px_rgba(0,0,0,0.62),0_0_24px_rgba(99,102,241,0.16)]',
         collapsed ? 'w-[72px]' : 'w-64',
         className
       )}
@@ -67,7 +67,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {/* Brand Header */}
       <div
         className={cn(
-          'h-16 flex items-center border-b border-white/30 dark:border-white/10 transition-all shrink-0',
+          'h-16 flex items-center border-b border-white/20 dark:border-white/10 transition-all shrink-0',
           collapsed ? 'justify-center px-2' : 'justify-between px-4'
         )}
       >
@@ -133,14 +133,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   ? 'justify-center h-10 w-10 mx-auto rounded-xl'
                   : 'gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium',
                 isActive
-                  ? 'bg-primary text-primary-foreground font-semibold shadow-sm'
-                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-zinc-800/70'
+                  ? 'bg-white/30 dark:bg-white/15 text-slate-900 dark:text-white font-semibold shadow-sm backdrop-blur-sm'
+                  : 'text-slate-700 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/20 dark:hover:bg-white/10'
               )}
             >
               <Icon
                 className={cn(
                   'h-[18px] w-[18px] shrink-0',
-                  isActive ? 'text-primary-foreground' : 'text-slate-400 dark:text-zinc-500'
+                  isActive ? 'text-slate-900 dark:text-white' : 'text-slate-500 dark:text-zinc-400'
                 )}
               />
               {!collapsed && <span className="truncate">{item.name}</span>}
@@ -151,7 +151,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Expand Button for Collapsed State */}
       {onToggleCollapse && collapsed && (
-        <div className="p-2 border-t border-slate-100 dark:border-zinc-800/80 flex justify-center hidden md:flex">
+        <div className="p-2 border-t border-white/20 dark:border-white/10 flex justify-center hidden md:flex">
           <button
             onClick={onToggleCollapse}
             className="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
@@ -164,7 +164,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       )}
 
       {/* User Footer */}
-      <div className={cn('border-t border-slate-100 dark:border-zinc-800/80 mt-auto transition-all', collapsed ? 'p-2' : 'p-3')}>
+      <div className={cn('border-t border-white/20 dark:border-white/10 mt-auto transition-all', collapsed ? 'p-2' : 'p-3')}>
         {collapsed ? (
           <div className="flex flex-col items-center gap-2">
             <NavLink
@@ -188,7 +188,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </button>
           </div>
         ) : (
-          <div className="flex items-center justify-between p-2 rounded-xl bg-slate-50 dark:bg-zinc-800/60 border border-slate-200/60 dark:border-zinc-800">
+          <div className="flex items-center justify-between p-2 rounded-xl bg-white/20 dark:bg-white/8 border border-white/25 dark:border-white/10 backdrop-blur-sm">
             <NavLink to="/profile" className="flex items-center gap-2.5 min-w-0 flex-1 hover:opacity-90 transition-opacity">
               <Avatar className="h-8 w-8 ring-1 ring-slate-200 dark:ring-zinc-700 shrink-0">
                 <AvatarImage src={user?.avatar} alt={user?.first_name} />

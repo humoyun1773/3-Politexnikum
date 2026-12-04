@@ -131,8 +131,8 @@ export const GradesPage: React.FC = () => {
               <p>Baholar topilmadi.</p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-xs sm:text-sm">
+            <div className="overflow-x-auto overscroll-x-contain">
+              <table className="w-full min-w-[760px] text-left border-collapse text-xs sm:text-sm">
                 <thead>
                   <tr className="border-b border-border/80 text-muted-foreground text-[11px] uppercase tracking-wider font-semibold">
                     <th className="py-3 px-3">Fan nomi</th>

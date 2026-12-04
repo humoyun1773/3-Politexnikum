@@ -8,7 +8,6 @@ import {
   Eye,
   EyeOff,
   Check,
-  Sparkles,
   Info,
   X,
 } from 'lucide-react';
@@ -30,7 +29,7 @@ export const LoginPage: React.FC = () => {
   // Dialog info state for Forgot Password, Register
   const [dialogInfo, setDialogInfo] = useState<{ title: string; message: string } | null>(null);
 
-  const { login, loginAsDemo } = useAuth();
+  const { login } = useAuth();
   const { isDark } = useTheme();
   const navigate = useNavigate();
 
@@ -60,7 +59,7 @@ export const LoginPage: React.FC = () => {
           ? err.response.data.password[0]
           : err.response.data.password;
       } else if (err?.message === 'Network Error') {
-        errorMsg = "Serverga ulanishda xatolik yuz berdi. Pastdagi \"Demo rejimda kirish\" tugmasi orqali tizimni sinab ko'rishingiz mumkin.";
+        errorMsg = "Serverga ulanishda xatolik yuz berdi. Internet yoki server holatini tekshiring.";
       }
       setError(errorMsg);
     } finally {
@@ -68,21 +67,8 @@ export const LoginPage: React.FC = () => {
     }
   };
 
-  const handleDemoLogin = async () => {
-    setIsSubmitting(true);
-    setError(null);
-    try {
-      await loginAsDemo();
-      navigate('/dashboard');
-    } catch (err) {
-      setError("Demo rejimga kirishda xatolik yuz berdi");
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
   return (
-    <div className="min-h-screen w-full flex items-center justify-center p-4 relative overflow-hidden bg-[linear-gradient(135deg,#A78BFA,#67E8F9)] dark:bg-[linear-gradient(135deg,#312E81,#164E63)] transition-colors duration-300">
+    <div className="min-h-screen w-full flex items-center justify-center p-4 relative overflow-hidden bg-[#F0F7FF] dark:bg-[#0B1120] transition-colors duration-300">
       <SEO
         title="Kirish | 3-Politexnikum"
         description="3-Politexnikum talabalar axborot boshqaruv tizimiga kirish."
@@ -342,22 +328,6 @@ export const LoginPage: React.FC = () => {
                 )}
               </button>
             </form>
-
-            {/* 4. DEMO LOGIN BUTTON */}
-            <div className="pt-1">
-              <button
-                type="button"
-                onClick={handleDemoLogin}
-                disabled={isSubmitting}
-                className={cn(
-                  "w-full h-12 rounded-2xl font-semibold text-sm flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer active:scale-[0.99]",
-                  "border border-violet-500/35 bg-violet-500/10 hover:bg-violet-500/20 text-violet-700 dark:text-violet-300 shadow-xs hover:border-violet-500/60"
-                )}
-              >
-                <Sparkles className="h-4 w-4 text-violet-500 animate-pulse" />
-                Demo hisob orqali kirish
-              </button>
-            </div>
 
             {/* 5. BOTTOM REGISTER LINK */}
             <div className="text-center pt-2">

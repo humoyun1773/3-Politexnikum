@@ -1,5 +1,4 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
-import { getDemoMockResponse } from './demoMock';
 
 // Use relative URL in development so Vite proxy handles /api without CORS errors
 export const API_BASE_URL = import.meta.env.DEV
@@ -14,14 +13,9 @@ export const apiClient = axios.create({
   timeout: 10000,
 });
 
-// Request interceptor to attach JWT token & handle Demo mode offline
+// Request interceptor to attach JWT token
 apiClient.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
-    if (localStorage.getItem('is_demo_mode') === 'true') {
-      config.adapter = async (cfg) => getDemoMockResponse(cfg);
-      return config;
-    }
-
     const token = localStorage.getItem('access_token');
     if (token && config.headers) {
       config.headers.Authorization = `Bearer ${token}`;

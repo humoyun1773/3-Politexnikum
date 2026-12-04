@@ -14,6 +14,7 @@ export interface StudentProfile {
   rating_position: number;
   total_students: number;
   joined_date?: string;
+  role?: 'student' | 'teacher' | 'admin';
 }
 
 export interface UpdateProfilePayload {

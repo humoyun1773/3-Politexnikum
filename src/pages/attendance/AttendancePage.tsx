@@ -1,212 +1,103 @@
-import React, { useState, useEffect } from 'react';
-import { ClipboardCheck, CheckCircle2, XCircle, Clock, Filter, Inbox } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { BookOpen, ChevronRight, GraduationCap, Inbox, MapPin, Users } from 'lucide-react';
+import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { SEO } from '@/components/common/SEO';
 import { attendanceService } from '@/services/attendance.service';
-import { AttendanceItem, AttendanceSummary } from '@/types/attendance.types';
-import { formatDate } from '@/lib/utils';
+import { TeacherGroup } from '@/types/attendance.types';
+import { useAuth } from '@/context/AuthContext';
 
 export const AttendancePage: React.FC = () => {
-  const [attendance, setAttendance] = useState<AttendanceItem[]>([]);
-  const [summary, setSummary] = useState<AttendanceSummary | null>(null);
-  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const [groups, setGroups] = useState<TeacherGroup[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    loadAttendance();
-  }, [statusFilter]);
-
-  const loadAttendance = async () => {
-    setLoading(true);
-    try {
-      const params = statusFilter !== 'all' ? { status: statusFilter } : undefined;
-      const data = await attendanceService.getAttendance(params);
-      setAttendance(data || []);
-      const sum = await attendanceService.getSummary();
-      setSummary(sum || null);
-    } catch {
-      // ignore
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const getStatusBadge = (status: string, display: string) => {
-    switch (status) {
-      case 'present':
-        return (
-          <Badge variant="success" className="gap-1 text-xs">
-            <CheckCircle2 className="h-3.5 w-3.5" /> {display || 'Keldi'}
-          </Badge>
-        );
-      case 'absent':
-        return (
-          <Badge variant="destructive" className="gap-1 text-xs">
-            <XCircle className="h-3.5 w-3.5" /> {display || 'Qoldirilgan'}
-          </Badge>
-        );
-      case 'late':
-        return (
-          <Badge variant="warning" className="gap-1 text-xs">
-            <Clock className="h-3.5 w-3.5" /> {display || 'Kechikish'}
-          </Badge>
-        );
-      default:
-        return <Badge variant="outline">{display}</Badge>;
-    }
-  };
+    attendanceService.getTeacherGroups()
+      .then(setGroups)
+      .catch(() => setGroups([]))
+      .finally(() => setLoading(false));
+  }, []);
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-300">
-      <SEO
-        title="Davomat jurnali"
-        description="3-Politexnikum talaba davomat statistikasi, darsga qatnashish foizi va sababli qoldirishlar."
-      />
+    <div className="space-y-5 sm:space-y-6 animate-in fade-in duration-300">
+      <SEO title="Davomat guruhlari" description="O'qituvchiga biriktirilgan guruhlar davomatini boshqarish." />
 
-      <div>
-        <h2 className="text-2xl font-bold tracking-tight text-foreground">Davomat jurnali</h2>
-        <p className="text-sm text-muted-foreground">
-          Darslarga qatnashish nazorati va davomat ko'rsatkichlari
-        </p>
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h2 className="text-xl sm:text-2xl font-bold tracking-tight">Davomat</h2>
+          <p className="text-sm text-muted-foreground">
+            {user?.role === 'teacher' ? "Sizga biriktirilgan guruhlar" : "Guruhlar bo'yicha davomat jurnali"}
+          </p>
+        </div>
+        <Badge variant="outline" className="self-start gap-1.5 rounded-xl px-3 py-1.5">
+          <Users className="h-3.5 w-3.5" /> {groups.length} ta guruh
+        </Badge>
       </div>
 
-      {/* Summary Stat Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="shadow-sm rounded-2xl">
-          <CardContent className="p-5 flex items-center justify-between">
-            <div>
-              <p className="text-xs text-muted-foreground font-medium">Umumiy davomat</p>
-              <p className="text-2xl font-extrabold text-foreground mt-1">
-                {summary?.attendance_rate ?? 0}%
-              </p>
-              <p className="text-[11px] text-emerald-500 font-medium mt-0.5">Normativ: &gt; 75%</p>
-            </div>
-            <div className="h-12 w-12 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-600 text-white flex items-center justify-center shadow-md shadow-emerald-500/25">
-              <ClipboardCheck className="h-6 w-6" />
-            </div>
+      {loading ? (
+        <div className="flex items-center justify-center gap-2 py-20 text-sm text-muted-foreground">
+          <div className="h-5 w-5 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+          Guruhlar yuklanmoqda...
+        </div>
+      ) : groups.length === 0 ? (
+        <Card className="py-16 text-center">
+          <CardContent className="space-y-2">
+            <Inbox className="mx-auto h-10 w-10 text-muted-foreground opacity-40" />
+            <p className="font-semibold">Sizga biriktirilgan guruh topilmadi</p>
+            <p className="text-xs text-muted-foreground">Guruh biriktirilgach, shu yerda ko'rinadi.</p>
           </CardContent>
         </Card>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {groups.map((group) => (
+            <Card
+              key={group.id}
+              role="button"
+              tabIndex={0}
+              onClick={() => navigate(`/attendance/groups/${group.id}`)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') navigate(`/attendance/groups/${group.id}`);
+              }}
+              className="group overflow-hidden hover:-translate-y-1 hover:border-primary/40"
+            >
+              <div className="h-1.5 bg-gradient-to-r from-blue-500 via-indigo-500 to-violet-500" />
+              <CardContent className="p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                      <GraduationCap className="h-6 w-6" />
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="truncate text-lg font-extrabold">{group.name}</h3>
+                      <p className="truncate text-xs text-muted-foreground">{group.specialty}</p>
+                    </div>
+                  </div>
+                  <ChevronRight className="mt-2 h-5 w-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-primary" />
+                </div>
 
-        <Card className="shadow-sm rounded-2xl">
-          <CardContent className="p-5 flex items-center justify-between">
-            <div>
-              <p className="text-xs text-muted-foreground font-medium">Qatnashgan darslar</p>
-              <p className="text-2xl font-extrabold text-foreground mt-1">
-                {summary?.present ?? 0} soat
-              </p>
-              <p className="text-[11px] text-muted-foreground mt-0.5">
-                Jami: {summary?.total_lessons ?? 0} soatdan
-              </p>
-            </div>
-            <div className="h-12 w-12 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-md shadow-blue-500/25">
-              <CheckCircle2 className="h-6 w-6" />
-            </div>
-          </CardContent>
-        </Card>
+                <div className="mt-5 grid grid-cols-2 gap-2 text-xs">
+                  <div className="rounded-xl bg-muted/45 p-3">
+                    <span className="flex items-center gap-1.5 text-muted-foreground"><Users className="h-3.5 w-3.5" /> O'quvchilar</span>
+                    <strong className="mt-1 block text-base">{group.students_count} nafar</strong>
+                  </div>
+                  <div className="rounded-xl bg-muted/45 p-3">
+                    <span className="flex items-center gap-1.5 text-muted-foreground"><BookOpen className="h-3.5 w-3.5" /> Fan</span>
+                    <strong className="mt-1 block truncate text-sm">{group.subject}</strong>
+                  </div>
+                </div>
 
-        <Card className="shadow-sm rounded-2xl">
-          <CardContent className="p-5 flex items-center justify-between">
-            <div>
-              <p className="text-xs text-muted-foreground font-medium">Qoldirilgan darslar</p>
-              <p className="text-2xl font-extrabold text-foreground mt-1">
-                {summary?.absent ?? 0} soat
-              </p>
-              <p className="text-[11px] text-rose-500 font-medium mt-0.5">Sababli / Sababsiz</p>
-            </div>
-            <div className="h-12 w-12 rounded-2xl bg-gradient-to-tr from-rose-600 to-pink-600 text-white flex items-center justify-center shadow-md shadow-rose-500/25">
-              <XCircle className="h-6 w-6" />
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="shadow-sm rounded-2xl">
-          <CardContent className="p-5 flex items-center justify-between">
-            <div>
-              <p className="text-xs text-muted-foreground font-medium">Kechikishlar</p>
-              <p className="text-2xl font-extrabold text-foreground mt-1">
-                {summary?.late ?? 0} marta
-              </p>
-              <p className="text-[11px] text-amber-500 font-medium mt-0.5">Qayd etilgan</p>
-            </div>
-            <div className="h-12 w-12 rounded-2xl bg-gradient-to-tr from-amber-500 to-orange-600 text-white flex items-center justify-center shadow-md shadow-amber-500/25">
-              <Clock className="h-6 w-6" />
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Attendance Log Table */}
-      <Card className="shadow-sm rounded-2xl">
-        <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4">
-          <div>
-            <CardTitle className="text-base font-bold">Davomat qaydlari</CardTitle>
-            <CardDescription className="text-xs">Elektron jurnal orqali kiritilgan barcha qaydlar</CardDescription>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-muted-foreground flex items-center gap-1">
-              <Filter className="h-3.5 w-3.5" /> Saralash:
-            </span>
-            <div className="flex gap-1">
-              {['all', 'present', 'late', 'absent'].map((f) => (
-                <button
-                  key={f}
-                  onClick={() => setStatusFilter(f)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
-                    statusFilter === f
-                      ? 'bg-primary text-primary-foreground font-semibold shadow-xs'
-                      : 'bg-muted/50 text-muted-foreground hover:bg-muted'
-                  }`}
-                >
-                  {f === 'all' ? 'Barchasi' : f === 'present' ? 'Keldi' : f === 'late' ? 'Kechikish' : 'Qoldirilgan'}
-                </button>
-              ))}
-            </div>
-          </div>
-        </CardHeader>
-
-        <CardContent>
-          {loading ? (
-            <div className="py-12 text-center text-xs text-muted-foreground flex justify-center items-center gap-2">
-              <div className="h-5 w-5 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-              Yuklanmoqda...
-            </div>
-          ) : attendance.length === 0 ? (
-            <div className="py-12 text-center text-xs text-muted-foreground flex flex-col items-center justify-center space-y-2">
-              <Inbox className="h-8 w-8 opacity-40" />
-              <p>Davomat qaydlari topilmadi.</p>
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-xs sm:text-sm">
-                <thead>
-                  <tr className="border-b border-border/80 text-muted-foreground text-[11px] uppercase tracking-wider font-semibold">
-                    <th className="py-3 px-3">Fan nomi</th>
-                    <th className="py-3 px-3">Sana</th>
-                    <th className="py-3 px-3 text-right">Holati</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border/50">
-                  {attendance.map((item) => (
-                    <tr key={item.id} className="hover:bg-muted/30 transition-colors">
-                      <td className="py-3.5 px-3 font-semibold text-foreground">
-                        {item.subject}
-                      </td>
-                      <td className="py-3.5 px-3 text-muted-foreground font-mono text-xs">
-                        {formatDate(item.date)}
-                      </td>
-                      <td className="py-3.5 px-3 text-right">
-                        {getStatusBadge(item.status, item.status_display)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+                <div className="mt-3 flex items-center justify-between text-xs text-muted-foreground">
+                  <span>{group.course}-kurs</span>
+                  {group.room && <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" /> {group.room}</span>}
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

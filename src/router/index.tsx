@@ -9,6 +9,7 @@ import { DashboardPage } from '@/pages/dashboard/DashboardPage';
 import { SchedulePage } from '@/pages/schedule/SchedulePage';
 import { GradesPage } from '@/pages/grades/GradesPage';
 import { AttendancePage } from '@/pages/attendance/AttendancePage';
+import { AttendanceDetailPage } from '@/pages/attendance/AttendanceDetailPage';
 import { AssignmentsPage } from '@/pages/assignments/AssignmentsPage';
 import { RatingPage } from '@/pages/rating/RatingPage';
 import { ChatPage } from '@/pages/chat/ChatPage';
@@ -84,6 +85,10 @@ export const router = createBrowserRouter([
       {
         path: 'attendance',
         element: <AttendancePage />,
+      },
+      {
+        path: 'attendance/groups/:groupId',
+        element: <AttendanceDetailPage />,
       },
       {
         path: 'assignments',

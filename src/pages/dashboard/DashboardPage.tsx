@@ -31,6 +31,7 @@ import {
 } from '@/services';
 import { DashboardData, Lesson, Grade, Assignment, Goal, Announcement } from '@/types';
 import { formatDate, formatTime } from '@/lib/utils';
+import { TeacherDashboardPage } from './TeacherDashboardPage';
 import {
   AreaChart,
   Area,
@@ -43,6 +44,7 @@ import {
 
 export const DashboardPage: React.FC = () => {
   const { user } = useAuth();
+  if (user?.role === 'teacher' || user?.role === 'admin') return <TeacherDashboardPage />;
   const [data, setData] = useState<DashboardData | null>(null);
   const [todayLessons, setTodayLessons] = useState<Lesson[]>([]);
   const [grades, setGrades] = useState<Grade[]>([]);

@@ -93,6 +93,8 @@ export interface Lesson {
   start_time: string;
   end_time: string;
   room?: string;
+  group_name?: string;
+  students_count?: number;
 }
 
 export interface Notification {

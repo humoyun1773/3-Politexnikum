@@ -62,7 +62,7 @@ export const ChatPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-300">
+    <div className="space-y-4 sm:space-y-6 animate-in fade-in duration-300 min-w-0">
       <SEO
         title="Guruh chat"
         description="3-Politexnikum talabalari o'rtasidagi guruh muloqot xonasi va o'quv muhokamalari."
@@ -70,16 +70,16 @@ export const ChatPage: React.FC = () => {
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-foreground">Guruh muloqoti</h2>
+          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">Guruh muloqoti</h2>
           <p className="text-sm text-muted-foreground">
             Guruhdoshlar va o'qituvchilar bilan muloqot
           </p>
         </div>
       </div>
 
-      <Card className="h-[620px] flex flex-col shadow-sm rounded-3xl border-border/80 overflow-hidden">
+      <Card className="h-[calc(100dvh_-_10.5rem)] min-h-[28rem] max-h-[620px] flex flex-col shadow-sm rounded-2xl sm:rounded-3xl border-border/80 overflow-hidden">
         {/* Chat Header */}
-        <CardHeader className="py-3.5 px-6 border-b border-border/80 bg-muted/20 flex flex-row items-center justify-between">
+        <CardHeader className="py-3 px-3 sm:px-6 border-b border-border/80 bg-muted/20 flex flex-row items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="h-10 w-10 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center font-bold shadow-md shadow-blue-500/20">
               <Users className="h-5 w-5" />
@@ -126,7 +126,7 @@ export const ChatPage: React.FC = () => {
                   )}
 
                   <div
-                    className={`max-w-xs sm:max-w-md rounded-2xl px-4 py-2.5 shadow-xs space-y-1 ${
+                    className={`min-w-0 max-w-[82%] sm:max-w-md rounded-2xl px-3 sm:px-4 py-2.5 shadow-xs space-y-1 ${
                       isMe
                         ? 'bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 text-white rounded-br-xs shadow-md shadow-indigo-500/20'
                         : 'bg-card border border-border text-foreground rounded-bl-xs'
@@ -137,7 +137,7 @@ export const ChatPage: React.FC = () => {
                         {msg.sender_name}
                       </p>
                     )}
-                    <p className="text-xs sm:text-sm leading-relaxed whitespace-pre-wrap">{msg.text}</p>
+                    <p className="text-xs sm:text-sm leading-relaxed whitespace-pre-wrap break-words">{msg.text}</p>
                     <p
                       className={`text-[10px] text-right font-mono ${
                         isMe ? 'text-white/80' : 'text-muted-foreground'

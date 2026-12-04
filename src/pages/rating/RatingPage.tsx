@@ -1,11 +1,60 @@
 import React, { useState, useEffect } from 'react';
-import { Trophy, Crown, Users, Inbox } from 'lucide-react';
+import { Trophy, Crown, Users, Inbox, Medal, TrendingUp, CalendarCheck, Hash } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { SEO } from '@/components/common/SEO';
 import { ratingService } from '@/services/rating.service';
 import { RatingItem } from '@/types/rating.types';
+
+const RankIcon: React.FC<{ rank: number }> = ({ rank }) => {
+  if (rank === 1) {
+    return (
+      <span
+        className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-amber-400/30 bg-amber-400/15 text-amber-500"
+        title="1-o'rin"
+        aria-label="1-o'rin"
+      >
+        <Crown className="h-4 w-4 fill-amber-400/20" aria-hidden="true" />
+      </span>
+    );
+  }
+
+  if (rank === 2) {
+    return (
+      <span
+        className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-slate-400/30 bg-slate-400/15 text-slate-400"
+        title="2-o'rin"
+        aria-label="2-o'rin"
+      >
+        <Medal className="h-4 w-4" aria-hidden="true" />
+      </span>
+    );
+  }
+
+  if (rank === 3) {
+    return (
+      <span
+        className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-orange-500/30 bg-orange-500/15 text-orange-500"
+        title="3-o'rin"
+        aria-label="3-o'rin"
+      >
+        <Medal className="h-4 w-4" aria-hidden="true" />
+      </span>
+    );
+  }
+
+  return (
+    <span
+      className="inline-flex h-8 min-w-8 items-center justify-center gap-0.5 rounded-xl border border-border/70 bg-muted/40 px-2 text-muted-foreground"
+      title={`${rank}-o'rin`}
+      aria-label={`${rank}-o'rin`}
+    >
+      <Hash className="h-3.5 w-3.5" aria-hidden="true" />
+      <span className="text-xs font-extrabold">{rank}</span>
+    </span>
+  );
+};
 
 export const RatingPage: React.FC = () => {
   const [rating, setRating] = useState<RatingItem[]>([]);
@@ -86,35 +135,52 @@ export const RatingPage: React.FC = () => {
         </Card>
       ) : (
         <>
-          {/* Top 3 Podium Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4">
+          {/* Top 3 podium */}
+          <section className="relative overflow-hidden rounded-3xl border border-white/20 bg-slate-950/35 p-4 sm:p-6 lg:p-8 shadow-xl shadow-black/10">
+            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(251,191,36,0.16),transparent_36%),radial-gradient(circle_at_10%_90%,rgba(99,102,241,0.14),transparent_30%),radial-gradient(circle_at_90%_90%,rgba(249,115,22,0.12),transparent_30%)]" />
+            <div className="relative mb-5 flex items-center justify-between gap-3">
+              <div>
+                <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-amber-400">
+                  <Trophy className="h-4 w-4" /> Kuchli uchlik
+                </p>
+                <h3 className="mt-1 text-lg font-bold text-white sm:text-xl">Reyting peshqadamlari</h3>
+              </div>
+              <Badge className="hidden sm:inline-flex border-white/10 bg-white/10 text-white hover:bg-white/10">
+                Top 3
+              </Badge>
+            </div>
+
+            <div className="relative grid grid-cols-1 gap-3 md:grid-cols-3 md:items-end lg:gap-5">
             {/* 2nd Place */}
             {second && (
-              <Card className="order-2 md:order-1 relative overflow-hidden border-border/80 bg-gradient-to-t from-slate-500/5 to-transparent text-center p-6 flex flex-col items-center justify-between shadow-sm rounded-2xl">
-                <div className="space-y-3">
-                  <div className="relative inline-block">
-                    <Avatar className="h-16 w-16 ring-4 ring-slate-400/40">
-                      <AvatarFallback className="bg-slate-500/20 text-slate-600 dark:text-slate-300 font-bold text-lg">
+              <Card className="group order-2 md:order-1 relative overflow-hidden rounded-2xl border-white/15 bg-white/[0.07] p-4 text-white shadow-none backdrop-blur-md transition-transform duration-300 hover:-translate-y-1 md:min-h-[248px]">
+                <div className="absolute -right-7 -top-8 text-[112px] font-black leading-none text-white/[0.035]">2</div>
+                <div className="relative flex items-start justify-between">
+                  <div className="relative">
+                    <Avatar className="h-14 w-14 border-2 border-slate-300/70 ring-4 ring-slate-300/10">
+                      <AvatarFallback className="bg-gradient-to-br from-slate-200 to-slate-500 text-slate-900 font-black text-lg">
                         {second.full_name?.[0] || '2'}
                       </AvatarFallback>
                     </Avatar>
-                    <span className="absolute -bottom-1 -right-1 h-6 w-6 rounded-full bg-slate-400 text-white flex items-center justify-center font-bold text-xs shadow-md">
+                    <span className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full border-2 border-slate-800 bg-slate-200 text-xs font-black text-slate-900">
                       2
                     </span>
                   </div>
-                  <div>
-                    <h4 className="font-bold text-sm text-foreground">{second.full_name}</h4>
-                    <p className="text-xs text-muted-foreground">{second.group}</p>
-                  </div>
+                  <Medal className="h-7 w-7 text-slate-300" />
                 </div>
-                <div className="mt-4 pt-3 border-t border-border/60 w-full flex items-center justify-around text-xs">
-                  <div>
-                    <span className="text-[10px] text-muted-foreground block">O'rtacha ball</span>
-                    <span className="font-bold text-foreground text-sm">{second.average_grade}</span>
+                <div className="relative mt-4 min-w-0">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-300">2-o'rin</p>
+                  <h4 className="mt-1 truncate text-base font-bold">{second.full_name || 'Noma’lum talaba'}</h4>
+                  <p className="text-xs text-white/55">{second.group || 'Guruh ko‘rsatilmagan'}</p>
+                </div>
+                <div className="relative mt-4 grid grid-cols-2 gap-2">
+                  <div className="rounded-xl bg-black/20 p-3">
+                    <span className="flex items-center gap-1 text-[10px] text-white/50"><TrendingUp className="h-3 w-3" /> O'rtacha ball</span>
+                    <strong className="mt-1 block text-lg font-extrabold">{second.average_grade ?? '—'}</strong>
                   </div>
-                  <div>
-                    <span className="text-[10px] text-muted-foreground block">Davomat</span>
-                    <span className="font-bold text-foreground text-sm">{second.attendance_rate}%</span>
+                  <div className="rounded-xl bg-black/20 p-3">
+                    <span className="flex items-center gap-1 text-[10px] text-white/50"><CalendarCheck className="h-3 w-3" /> Davomat</span>
+                    <strong className="mt-1 block text-lg font-extrabold">{second.attendance_rate ?? '—'}%</strong>
                   </div>
                 </div>
               </Card>
@@ -122,37 +188,37 @@ export const RatingPage: React.FC = () => {
 
             {/* 1st Place */}
             {first && (
-              <Card className="order-1 md:order-2 relative overflow-hidden border-amber-500/50 bg-gradient-to-t from-amber-500/10 via-card to-card text-center p-6 flex flex-col items-center justify-between shadow-lg shadow-amber-500/10 scale-100 md:-translate-y-2 rounded-2xl">
-                <div className="space-y-3">
-                  <div className="relative inline-block">
-                    <Crown className="h-6 w-6 text-amber-500 mx-auto mb-1 animate-bounce" />
-                    <Avatar className="h-20 w-20 ring-4 ring-amber-500/60 shadow-lg">
-                      <AvatarFallback className="bg-amber-500/20 text-amber-600 dark:text-amber-400 font-bold text-xl">
+              <Card className="group order-1 md:order-2 relative overflow-hidden rounded-2xl border-amber-300/45 bg-gradient-to-b from-amber-400/25 via-amber-500/10 to-white/[0.07] p-4 text-white shadow-xl shadow-amber-950/20 backdrop-blur-md transition-transform duration-300 hover:-translate-y-1 md:min-h-[280px]">
+                <div className="absolute -right-8 -top-10 text-[136px] font-black leading-none text-amber-300/[0.07]">1</div>
+                <div className="relative flex items-start justify-between">
+                  <div className="relative pt-2">
+                    <Crown className="absolute -top-4 left-1/2 h-7 w-7 -translate-x-1/2 -rotate-6 fill-amber-400/20 text-amber-300" />
+                    <Avatar className="h-16 w-16 border-2 border-amber-300 ring-4 ring-amber-300/15 shadow-lg shadow-amber-500/20">
+                      <AvatarFallback className="bg-gradient-to-br from-amber-200 via-amber-400 to-orange-500 text-amber-950 font-black text-xl">
                         {first.full_name?.[0] || '1'}
                       </AvatarFallback>
                     </Avatar>
-                    <span className="absolute -bottom-1 -right-1 h-7 w-7 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold text-xs shadow-md">
+                    <span className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full border-2 border-slate-900 bg-amber-400 text-xs font-black text-amber-950">
                       1
                     </span>
                   </div>
-                  <div>
-                    <div className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-500 uppercase tracking-wider mb-1">
-                      <Trophy className="h-3 w-3" /> Peshqadam
-                    </div>
-                    <h4 className="font-extrabold text-base text-foreground">{first.full_name}</h4>
-                    <p className="text-xs text-muted-foreground">{first.group}</p>
-                  </div>
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/30 bg-amber-300/15 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-amber-200">
+                    <Trophy className="h-3 w-3" /> Peshqadam
+                  </span>
                 </div>
-                <div className="mt-4 pt-3 border-t border-border/60 w-full flex items-center justify-around text-xs">
-                  <div>
-                    <span className="text-[10px] text-muted-foreground block">O'rtacha ball</span>
-                    <span className="font-bold text-amber-600 dark:text-amber-400 text-base">
-                      {first.average_grade}
-                    </span>
+                <div className="relative mt-5 min-w-0">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-amber-300">1-o'rin</p>
+                  <h4 className="mt-1 truncate text-lg font-extrabold">{first.full_name || 'Noma’lum talaba'}</h4>
+                  <p className="text-xs text-white/60">{first.group || 'Guruh ko‘rsatilmagan'}</p>
+                </div>
+                <div className="relative mt-4 grid grid-cols-2 gap-2">
+                  <div className="rounded-xl border border-amber-300/10 bg-black/20 p-3">
+                    <span className="flex items-center gap-1 text-[10px] text-amber-100/60"><TrendingUp className="h-3 w-3" /> O'rtacha ball</span>
+                    <strong className="mt-1 block text-xl font-black text-amber-300">{first.average_grade ?? '—'}</strong>
                   </div>
-                  <div>
-                    <span className="text-[10px] text-muted-foreground block">Davomat</span>
-                    <span className="font-bold text-foreground text-base">{first.attendance_rate}%</span>
+                  <div className="rounded-xl border border-amber-300/10 bg-black/20 p-3">
+                    <span className="flex items-center gap-1 text-[10px] text-amber-100/60"><CalendarCheck className="h-3 w-3" /> Davomat</span>
+                    <strong className="mt-1 block text-xl font-black">{first.attendance_rate ?? '—'}%</strong>
                   </div>
                 </div>
               </Card>
@@ -160,36 +226,40 @@ export const RatingPage: React.FC = () => {
 
             {/* 3rd Place */}
             {third && (
-              <Card className="order-3 relative overflow-hidden border-border/80 bg-gradient-to-t from-amber-700/5 to-transparent text-center p-6 flex flex-col items-center justify-between shadow-sm rounded-2xl">
-                <div className="space-y-3">
-                  <div className="relative inline-block">
-                    <Avatar className="h-16 w-16 ring-4 ring-amber-700/40">
-                      <AvatarFallback className="bg-amber-700/20 text-amber-700 dark:text-amber-500 font-bold text-lg">
+              <Card className="group order-3 relative overflow-hidden rounded-2xl border-orange-300/20 bg-white/[0.07] p-4 text-white shadow-none backdrop-blur-md transition-transform duration-300 hover:-translate-y-1 md:min-h-[232px]">
+                <div className="absolute -right-7 -top-8 text-[112px] font-black leading-none text-orange-300/[0.045]">3</div>
+                <div className="relative flex items-start justify-between">
+                  <div className="relative">
+                    <Avatar className="h-14 w-14 border-2 border-orange-400/70 ring-4 ring-orange-400/10">
+                      <AvatarFallback className="bg-gradient-to-br from-orange-300 to-amber-700 text-orange-950 font-black text-lg">
                         {third.full_name?.[0] || '3'}
                       </AvatarFallback>
                     </Avatar>
-                    <span className="absolute -bottom-1 -right-1 h-6 w-6 rounded-full bg-amber-700 text-white flex items-center justify-center font-bold text-xs shadow-md">
+                    <span className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full border-2 border-slate-800 bg-orange-500 text-xs font-black text-white">
                       3
                     </span>
                   </div>
-                  <div>
-                    <h4 className="font-bold text-sm text-foreground">{third.full_name}</h4>
-                    <p className="text-xs text-muted-foreground">{third.group}</p>
-                  </div>
+                  <Medal className="h-7 w-7 text-orange-400" />
                 </div>
-                <div className="mt-4 pt-3 border-t border-border/60 w-full flex items-center justify-around text-xs">
-                  <div>
-                    <span className="text-[10px] text-muted-foreground block">O'rtacha ball</span>
-                    <span className="font-bold text-foreground text-sm">{third.average_grade}</span>
+                <div className="relative mt-4 min-w-0">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-orange-300">3-o'rin</p>
+                  <h4 className="mt-1 truncate text-base font-bold">{third.full_name || 'Noma’lum talaba'}</h4>
+                  <p className="text-xs text-white/55">{third.group || 'Guruh ko‘rsatilmagan'}</p>
+                </div>
+                <div className="relative mt-4 grid grid-cols-2 gap-2">
+                  <div className="rounded-xl bg-black/20 p-3">
+                    <span className="flex items-center gap-1 text-[10px] text-white/50"><TrendingUp className="h-3 w-3" /> O'rtacha ball</span>
+                    <strong className="mt-1 block text-lg font-extrabold">{third.average_grade ?? '—'}</strong>
                   </div>
-                  <div>
-                    <span className="text-[10px] text-muted-foreground block">Davomat</span>
-                    <span className="font-bold text-foreground text-sm">{third.attendance_rate}%</span>
+                  <div className="rounded-xl bg-black/20 p-3">
+                    <span className="flex items-center gap-1 text-[10px] text-white/50"><CalendarCheck className="h-3 w-3" /> Davomat</span>
+                    <strong className="mt-1 block text-lg font-extrabold">{third.attendance_rate ?? '—'}%</strong>
                   </div>
                 </div>
               </Card>
             )}
-          </div>
+            </div>
+          </section>
 
           {/* Leaderboard Table */}
           <Card className="shadow-sm rounded-2xl">
@@ -203,8 +273,8 @@ export const RatingPage: React.FC = () => {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse text-xs sm:text-sm">
+              <div className="overflow-x-auto overscroll-x-contain">
+                <table className="w-full min-w-[760px] text-left border-collapse text-xs sm:text-sm">
                   <thead>
                     <tr className="border-b border-border/80 text-muted-foreground text-[11px] uppercase tracking-wider font-semibold">
                       <th className="py-3 px-3">O'rin</th>
@@ -226,9 +296,7 @@ export const RatingPage: React.FC = () => {
                         }`}
                       >
                         <td className="py-3.5 px-3">
-                          <div className="flex items-center gap-1.5 font-bold font-mono">
-                            {item.rank === 1 ? '🥇' : item.rank === 2 ? '🥈' : item.rank === 3 ? '🥉' : `#${item.rank}`}
-                          </div>
+                          <RankIcon rank={item.rank} />
                         </td>
                         <td className="py-3.5 px-3 font-semibold text-foreground">
                           {item.full_name}

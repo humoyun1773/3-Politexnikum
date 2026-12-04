@@ -4,7 +4,8 @@
 
 @layer base {
   :root {
-    --background: 220 33% 98%;
+    /* #F0F7FF */
+    --background: 211 100% 97%;
     --foreground: 222 47% 11%;
 
     --card: 0 0% 100%;
@@ -47,7 +48,8 @@
 
   .dark {
     /* Deep Obsidian Midnight Canvas */
-    --background: 224 45% 6%;
+    /* #0B1120 */
+    --background: 222 49% 8%;
     --foreground: 214 32% 93%;
 
     /* Rich Glassmorphic Navy Surface */
@@ -91,10 +93,91 @@
 @layer base {
   * {
     @apply border-border;
+    box-sizing: border-box;
+  }
+  html,
+  body,
+  #root {
+    width: 100%;
+    min-width: 0;
+    min-height: 100%;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
   body {
     @apply bg-background text-foreground;
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    margin: 0;
+    overflow-x: hidden;
+  }
+  img,
+  svg,
+  video,
+  canvas {
+    max-width: 100%;
+  }
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+  a[href],
+  button:not(:disabled),
+  select:not(:disabled),
+  summary,
+  [role='button']:not([aria-disabled='true']),
+  [role='menuitem']:not([aria-disabled='true']),
+  [role='tab']:not([aria-disabled='true']),
+  [data-radix-collection-item]:not([data-disabled]) {
+    cursor: pointer;
+  }
+  button:disabled,
+  input:disabled,
+  textarea:disabled,
+  select:disabled,
+  [aria-disabled='true'],
+  [data-disabled] {
+    cursor: not-allowed;
+  }
+  input:not([type='button']):not([type='submit']):not([type='reset']),
+  textarea,
+  [contenteditable='true'] {
+    cursor: text;
+  }
+  input[type='checkbox'],
+  input[type='radio'],
+  input[type='range'],
+  input[type='file'],
+  label[for] {
+    cursor: pointer;
+  }
+}
+
+/* Stable viewport height on mobile browsers with dynamic address bars. */
+.app-viewport {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+}
+
+@media (max-width: 639px) {
+  ::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
@@ -138,4 +221,16 @@
 
 ::-webkit-scrollbar-thumb:hover {
   background: hsl(var(--muted-foreground) / 0.4);
+}
+
+/* Keep scrolling enabled while hiding the visual scrollbar. */
+.scrollbar-hidden {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hidden::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }

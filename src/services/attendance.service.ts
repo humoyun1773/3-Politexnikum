@@ -3,6 +3,10 @@ import {
   AttendanceItem,
   AttendanceSummary,
   AttendanceFilterParams,
+  TeacherGroup,
+  TeacherGroupDetail,
+  GroupAttendanceRecord,
+  SaveGroupAttendancePayload,
 } from '@/types/attendance.types';
 
 export const attendanceService = {
@@ -30,5 +34,34 @@ export const attendanceService = {
       params: { month },
     });
     return response.data || [];
+  },
+
+  async getTeacherGroups(): Promise<TeacherGroup[]> {
+    const response = await apiClient.get<TeacherGroup[]>('/api/attendance/groups/');
+    return response.data || [];
+  },
+
+  async getTeacherGroup(id: number): Promise<TeacherGroupDetail> {
+    const response = await apiClient.get<TeacherGroupDetail>(`/api/attendance/groups/${id}/`);
+    return response.data;
+  },
+
+  async getGroupRecords(id: number, month: string): Promise<GroupAttendanceRecord[]> {
+    const response = await apiClient.get<GroupAttendanceRecord[]>(
+      `/api/attendance/groups/${id}/records/`,
+      { params: { month } }
+    );
+    return response.data || [];
+  },
+
+  async saveGroupAttendance(
+    id: number,
+    payload: SaveGroupAttendancePayload
+  ): Promise<GroupAttendanceRecord> {
+    const response = await apiClient.post<GroupAttendanceRecord>(
+      `/api/attendance/groups/${id}/records/`,
+      payload
+    );
+    return response.data;
   },
 };

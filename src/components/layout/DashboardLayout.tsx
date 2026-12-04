@@ -46,6 +46,7 @@ export const DashboardLayout: React.FC = () => {
       case '/settings':
         return 'Profil & Sozlamalar';
       default:
+        if (path.startsWith('/attendance/groups/')) return 'Guruh davomati';
         return '3-Politexnikum';
     }
   };
@@ -53,7 +54,7 @@ export const DashboardLayout: React.FC = () => {
   const title = getPageTitle(location.pathname);
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-[linear-gradient(135deg,#A78BFA,#67E8F9)] dark:bg-[linear-gradient(135deg,#312E81,#164E63)] p-2 sm:p-3 gap-2 sm:gap-3 transition-colors duration-200">
+    <div className="app-viewport flex w-full max-w-full overflow-hidden bg-[#F0F7FF] dark:bg-[#0B1120] p-1.5 sm:p-3 gap-1.5 sm:gap-3 transition-colors duration-200">
       {/* Desktop Collapsible Rounded Sidebar */}
       <Sidebar
         collapsed={isCollapsed}
@@ -63,12 +64,12 @@ export const DashboardLayout: React.FC = () => {
 
       {/* Mobile Drawer Overlay */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 md:hidden flex p-2">
+        <div className="fixed inset-0 z-50 md:hidden flex p-1.5 sm:p-2" role="dialog" aria-modal="true" aria-label="Asosiy menyu">
           <div
             className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <div className="relative z-50 flex flex-col w-72 max-w-[82vw] h-full rounded-2xl overflow-hidden shadow-2xl animate-in slide-in-from-left duration-200">
+          <div className="relative z-50 flex flex-col w-[min(18rem,88vw)] h-full rounded-2xl overflow-hidden shadow-[0_24px_70px_rgba(0,0,0,0.65)] animate-in slide-in-from-left duration-200">
             <button
               onClick={() => setMobileMenuOpen(false)}
               className="absolute top-3.5 right-3.5 p-1.5 rounded-lg text-muted-foreground hover:bg-muted z-20 cursor-pointer"
@@ -93,8 +94,8 @@ export const DashboardLayout: React.FC = () => {
           title={title}
         />
 
-        <main className="flex-1 overflow-y-auto px-1 sm:px-2 pb-4 pt-1">
-          <div className="max-w-7xl mx-auto space-y-6">
+        <main className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-0.5 sm:px-2 pb-[max(1rem,env(safe-area-inset-bottom))] pt-1 overscroll-contain">
+          <div className="w-full min-w-0 max-w-7xl mx-auto space-y-4 sm:space-y-6">
             <Outlet />
           </div>
         </main>

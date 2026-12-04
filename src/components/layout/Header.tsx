@@ -82,9 +82,9 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <>
-      <header className="h-16 px-4 sm:px-5 bg-white/65 dark:bg-zinc-950/55 backdrop-blur-xl rounded-3xl border border-white/40 dark:border-white/10 z-20 flex items-center justify-between gap-4 transition-colors duration-200 shadow-lg shrink-0">
+      <header className="h-14 sm:h-16 px-2 sm:px-5 bg-white/20 dark:bg-white/5 backdrop-blur-2xl rounded-2xl sm:rounded-3xl border border-white/30 dark:border-white/10 z-20 flex items-center justify-between gap-1.5 sm:gap-4 transition-all duration-200 shadow-[0_14px_36px_rgba(15,23,42,0.24),0_4px_14px_rgba(59,130,246,0.12)] dark:shadow-[0_18px_45px_rgba(0,0,0,0.58),0_0_22px_rgba(99,102,241,0.14)] shrink-0 min-w-0">
         {/* Left: Sidebar Toggle & Page Title */}
-        <div className="flex items-center gap-2.5 sm:gap-3">
+        <div className="flex items-center gap-1 sm:gap-3 min-w-0 shrink-0">
           {/* Mobile drawer toggle */}
           <Button
             variant="ghost"
@@ -115,7 +115,7 @@ export const Header: React.FC<HeaderProps> = ({
           )}
 
           {title && (
-            <h1 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-zinc-100 truncate max-w-[160px] sm:max-w-none">
+            <h1 className="hidden min-[480px]:block text-sm sm:text-lg font-bold tracking-tight text-slate-900 dark:text-zinc-100 truncate max-w-[120px] lg:max-w-none">
               {title}
             </h1>
           )}
@@ -125,10 +125,10 @@ export const Header: React.FC<HeaderProps> = ({
         <button
           type="button"
           onClick={() => setSearchOpen(true)}
-          className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl border border-white/40 dark:border-white/10 bg-white/45 dark:bg-white/5 hover:bg-white/65 dark:hover:bg-white/10 text-muted-foreground text-xs sm:text-sm max-w-xs md:max-w-md w-full transition-colors cursor-pointer text-left"
+          className="flex min-w-0 flex-1 items-center gap-2 px-2.5 sm:px-3.5 py-2 rounded-xl border border-white/30 dark:border-white/10 bg-white/20 dark:bg-white/5 hover:bg-white/35 dark:hover:bg-white/10 text-muted-foreground text-xs sm:text-sm max-w-xs md:max-w-md transition-colors cursor-pointer text-left"
         >
           <Search className="h-4 w-4 shrink-0 text-slate-500 dark:text-zinc-400" />
-          <span className="truncate flex-1 text-slate-600 dark:text-zinc-300">
+          <span className="hidden min-[420px]:block truncate flex-1 text-slate-600 dark:text-zinc-300">
             Fanlar, darslar, topshiriqlar...
           </span>
           <kbd className="hidden sm:inline-flex h-5 select-none items-center gap-1 rounded-md border border-white/40 dark:border-white/15 bg-white/50 dark:bg-white/10 px-1.5 font-mono text-[10px] font-medium text-muted-foreground">
@@ -137,7 +137,7 @@ export const Header: React.FC<HeaderProps> = ({
         </button>
 
         {/* Right: Actions */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
           {/* Notifications Dropdown */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -153,7 +153,7 @@ export const Header: React.FC<HeaderProps> = ({
                 )}
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-80 p-0 rounded-2xl shadow-xl border-white/40 dark:border-white/15 overflow-hidden bg-white/80 dark:bg-zinc-950/80 backdrop-blur-2xl">
+            <DropdownMenuContent align="end" className="w-[min(20rem,calc(100vw-1rem))] p-0 rounded-2xl shadow-xl border-white/40 dark:border-white/15 overflow-hidden bg-white/80 dark:bg-zinc-950/80 backdrop-blur-2xl">
               <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-800/40">
                 <div className="flex items-center gap-2">
                   <span className="font-semibold text-sm">Xabarnomalar</span>
@@ -209,12 +209,12 @@ export const Header: React.FC<HeaderProps> = ({
           </DropdownMenu>
 
           {/* Theme Toggle */}
-          <ThemeToggle className="h-9 w-9 rounded-xl" />
+          <ThemeToggle className="hidden min-[360px]:inline-flex h-9 w-9 rounded-xl" />
 
           {/* User Profile Menu */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button className="flex items-center gap-2 p-1 pl-1.5 pr-2 rounded-xl bg-white/40 dark:bg-white/5 border border-white/30 dark:border-white/10 hover:bg-white/60 dark:hover:bg-white/15 transition-colors outline-none cursor-pointer">
+              <button className="flex items-center gap-2 p-1 sm:pl-1.5 sm:pr-2 rounded-xl bg-white/40 dark:bg-white/5 border border-white/30 dark:border-white/10 hover:bg-white/60 dark:hover:bg-white/15 transition-colors outline-none cursor-pointer">
                 <Avatar className="h-8 w-8 ring-1 ring-white/40 dark:ring-white/20">
                   <AvatarImage src={user?.avatar} alt={user?.first_name} />
                   <AvatarFallback className="bg-primary/10 text-primary font-bold text-xs">

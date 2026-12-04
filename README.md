@@ -40,10 +40,10 @@ Backend API: `http://169.58.215.170:8090/` (Swagger OpenAPI 3 integratsiyasi).
 │   │   ├── search/           # GlobalSearchModal (⌘K / Ctrl+K)
 │   │   └── ui/               # shadcn/ui: button, card, input, dialog, tabs, progress, avatar, badge
 │   ├── context/
-│   │   ├── AuthContext.tsx   # JWT avtorizatsiya va Demo rejim konteksti
+│   │   ├── AuthContext.tsx   # JWT avtorizatsiya konteksti
 │   │   └── ThemeContext.tsx  # Dark / Light mavzular provayderi
 │   ├── data/
-│   │   └── mockData.ts       # 3-Politexnikum sxemasiga mos realistik ma'lumotlar
+│   │   └── api.ts            # JWT bilan real API client
 │   ├── lib/
 │   │   └── utils.ts          # clsx + twMerge, sana va ball rang formatlagichlari
 │   ├── pages/
@@ -142,7 +142,6 @@ npm run build
 
 - **Media & Responsive dizayn**: Mobil telefonlar (320px+), planshetlar va katta monitorlar uchun to'liq moslashtirilgan.
 - **Dark & Light Mode**: Oson va silliq ranglar almashishi (kun/tun rejimlari).
-- **Tezkor Demo rejim**: Login sahifasida mavjud bo'lgan 1-kliklik Demo rejim orqali darhol barcha imkoniyatlarni jonli sinab ko'rish mumkin.
 - **Global qidiruv**: Istalgan sahifada `Ctrl+K` yoki `Cmd+K` tugmasini bosib kerakli dars, o'qituvchi yoki kitobni bir lahzada topish mumkin.
 
 ---

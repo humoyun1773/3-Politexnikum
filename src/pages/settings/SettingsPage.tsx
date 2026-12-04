@@ -256,7 +256,7 @@ export const SettingsPage: React.FC = () => {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 min-[380px]:grid-cols-3 gap-3">
                 <button
                   type="button"
                   onClick={() => setTheme('light')}
