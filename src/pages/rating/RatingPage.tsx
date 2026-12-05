@@ -56,8 +56,13 @@ const RankIcon: React.FC<{ rank: number }> = ({ rank }) => {
   );
 };
 
-const getAvgGrade = (item: RatingItem) =>
-  item.average_grade ?? item.average_score ?? item.avg_score ?? '—';
+const getAvgGrade = (item: RatingItem): string | number => {
+  const val = item.average_grade ?? item.average_score ?? item.avg_score;
+  return typeof val === 'number' || typeof val === 'string' ? val : '—';
+};
+
+const getStudentName = (item: RatingItem): string =>
+  typeof item.full_name === 'string' ? item.full_name : "Noma’lum talaba";
 
 export const RatingPage: React.FC = () => {
   const [rating, setRating] = useState<RatingItem[]>([]);
@@ -181,7 +186,7 @@ export const RatingPage: React.FC = () => {
                     <div className="relative">
                       <Avatar className="h-14 w-14 border-2 border-slate-300/70 ring-4 ring-slate-300/10">
                         <AvatarFallback className="bg-gradient-to-br from-slate-200 to-slate-500 text-slate-900 font-black text-lg">
-                          {second.full_name?.[0] || '2'}
+                          {getStudentName(second)[0] || '2'}
                         </AvatarFallback>
                       </Avatar>
                       <span className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full border-2 border-slate-800 bg-slate-200 text-xs font-black text-slate-900">
@@ -192,7 +197,7 @@ export const RatingPage: React.FC = () => {
                   </div>
                   <div className="relative mt-4 min-w-0">
                     <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-300">{second.rank ?? 2}-o'rin</p>
-                    <h4 className="mt-1 truncate text-base font-bold">{second.full_name || 'Noma’lum talaba'}</h4>
+                    <h4 className="mt-1 truncate text-base font-bold">{getStudentName(second)}</h4>
                     <p className="text-xs text-white/55">{second.group || 'Guruh ko‘rsatilmagan'}</p>
                   </div>
                   <div className="relative mt-4 grid grid-cols-2 gap-2">
@@ -217,7 +222,7 @@ export const RatingPage: React.FC = () => {
                       <Crown className="absolute -top-4 left-1/2 h-7 w-7 -translate-x-1/2 -rotate-6 fill-amber-400/20 text-amber-300" />
                       <Avatar className="h-16 w-16 border-2 border-amber-300 ring-4 ring-amber-300/15 shadow-lg shadow-amber-500/20">
                         <AvatarFallback className="bg-gradient-to-br from-amber-200 via-amber-400 to-orange-500 text-amber-950 font-black text-xl">
-                          {first.full_name?.[0] || '1'}
+                          {getStudentName(first)[0] || '1'}
                         </AvatarFallback>
                       </Avatar>
                       <span className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full border-2 border-slate-900 bg-amber-400 text-xs font-black text-amber-950">
@@ -230,7 +235,7 @@ export const RatingPage: React.FC = () => {
                   </div>
                   <div className="relative mt-5 min-w-0">
                     <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-amber-300">{first.rank ?? 1}-o'rin</p>
-                    <h4 className="mt-1 truncate text-lg font-extrabold">{first.full_name || 'Noma’lum talaba'}</h4>
+                    <h4 className="mt-1 truncate text-lg font-extrabold">{getStudentName(first)}</h4>
                     <p className="text-xs text-white/60">{first.group || 'Guruh ko‘rsatilmagan'}</p>
                   </div>
                   <div className="relative mt-4 grid grid-cols-2 gap-2">
@@ -254,7 +259,7 @@ export const RatingPage: React.FC = () => {
                     <div className="relative">
                       <Avatar className="h-14 w-14 border-2 border-orange-400/70 ring-4 ring-orange-400/10">
                         <AvatarFallback className="bg-gradient-to-br from-orange-300 to-amber-700 text-orange-950 font-black text-lg">
-                          {third.full_name?.[0] || '3'}
+                          {getStudentName(third)[0] || '3'}
                         </AvatarFallback>
                       </Avatar>
                       <span className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full border-2 border-slate-800 bg-orange-500 text-xs font-black text-white">
@@ -265,7 +270,7 @@ export const RatingPage: React.FC = () => {
                   </div>
                   <div className="relative mt-4 min-w-0">
                     <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-orange-300">{third.rank ?? 3}-o'rin</p>
-                    <h4 className="mt-1 truncate text-base font-bold">{third.full_name || 'Noma’lum talaba'}</h4>
+                    <h4 className="mt-1 truncate text-base font-bold">{getStudentName(third)}</h4>
                     <p className="text-xs text-white/55">{third.group || 'Guruh ko‘rsatilmagan'}</p>
                   </div>
                   <div className="relative mt-4 grid grid-cols-2 gap-2">
@@ -323,7 +328,7 @@ export const RatingPage: React.FC = () => {
                             <RankIcon rank={item.rank} />
                           </td>
                           <td className="py-3.5 px-3 font-semibold text-foreground">
-                            {item.full_name}
+                            {getStudentName(item)}
                           </td>
                           <td className="py-3.5 px-3 text-muted-foreground font-mono">{item.group || '—'}</td>
                           <td className="py-3.5 px-3 text-muted-foreground font-mono">

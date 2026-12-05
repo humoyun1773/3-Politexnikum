@@ -44,10 +44,22 @@ import {
   CartesianGrid,
 } from 'recharts';
 
-export const DashboardPage: React.FC = () => {
+const toText = (val: unknown, fallback = ''): string => {
+  if (typeof val === 'string') return val;
+  if (typeof val === 'number') return String(val);
+  return fallback;
+};
+
+const toNum = (val: unknown, fallback = 0): number => {
+  if (typeof val === 'number' && Number.isFinite(val)) return val;
+  if (typeof val === 'string' && val.trim() !== '' && !Number.isNaN(Number(val))) {
+    return Number(val);
+  }
+  return fallback;
+};
+
+const StudentDashboardContent: React.FC = () => {
   const { user } = useAuth();
-  if (user?.role === 'admin') return <AdminDashboardPage />;
-  if (user?.role === 'teacher') return <TeacherDashboardPage />;
 
   const [data, setData] = useState<DashboardData | null>(null);
   const [todayLessons, setTodayLessons] = useState<Lesson[]>([]);
@@ -84,13 +96,15 @@ export const DashboardPage: React.FC = () => {
       if (dashRes.status === 'fulfilled' && dashRes.value) {
         const d = dashRes.value;
         setData(d);
-        if (d.today_lessons?.length) setTodayLessons(d.today_lessons);
-        if (d.recent_grades?.length) setGrades(d.recent_grades);
-        if (d.upcoming_assignments?.length || d.urgent_assignments?.length) {
-          setAssignments(d.upcoming_assignments || d.urgent_assignments || []);
+        if (Array.isArray(d.today_lessons) && d.today_lessons.length) setTodayLessons(d.today_lessons);
+        if (Array.isArray(d.recent_grades) && d.recent_grades.length) setGrades(d.recent_grades);
+        const dashAssign = d.upcoming_assignments || d.urgent_assignments;
+        if (Array.isArray(dashAssign) && dashAssign.length) {
+          setAssignments(dashAssign);
         }
-        if (d.recent_announcements?.length || d.announcements?.length) {
-          setAnnouncements(d.recent_announcements || d.announcements || []);
+        const dashAnn = d.recent_announcements || d.announcements;
+        if (Array.isArray(dashAnn) && dashAnn.length) {
+          setAnnouncements(dashAnn);
         }
       }
       if (schedRes.status === 'fulfilled' && Array.isArray(schedRes.value)) {
@@ -114,8 +128,8 @@ export const DashboardPage: React.FC = () => {
       if (ratingRes.status === 'fulfilled' && ratingRes.value) {
         const r = ratingRes.value;
         if (typeof r.my_rank === 'number') setMyRank(r.my_rank);
-        else if (r.my_rank && typeof r.my_rank === 'object') setMyRank(r.my_rank.rank ?? null);
-        if (r.top?.length) setTotalRanked(r.top.length);
+        else if (r.my_rank && typeof r.my_rank === 'object') setMyRank(toNum(r.my_rank.rank, 0) || null);
+        if (Array.isArray(r.top) && r.top.length) setTotalRanked(r.top.length);
       }
     } finally {
       setLoading(false);
@@ -156,9 +170,9 @@ export const DashboardPage: React.FC = () => {
   const gradeChartData =
     grades.length > 0
       ? grades.slice(-7).map((g) => ({
-          name: formatDate(g.date) || g.subject,
-          score: g.score,
-          subject: g.subject,
+          name: formatDate(g.date) || toText(g.subject),
+          score: toNum(g.score, 0),
+          subject: toText(g.subject),
         }))
       : [];
 
@@ -167,26 +181,44 @@ export const DashboardPage: React.FC = () => {
 
   const urgentAssignments = assignments.filter((a) => !isAssignmentSubmitted(a)).slice(0, 4);
   const student = data?.profile || user;
-  const computedAvgGrade =
-    data?.stats?.average_grade ??
-    data?.stats?.gpa ??
-    (grades.length > 0
-      ? Number((grades.reduce((s, g) => s + g.score, 0) / grades.length).toFixed(2))
-      : student?.gpa ?? 0);
-  const computedAttendance =
+
+  const computedAvgGrade = toNum(
+    data?.stats?.average_grade ?? data?.stats?.gpa,
+    grades.length > 0
+      ? Number((grades.reduce((s, g) => s + toNum(g.score, 0), 0) / grades.length).toFixed(2))
+      : toNum(student?.gpa, 0)
+  );
+  const computedAttendance = toNum(
     data?.stats?.attendance_percentage ??
-    data?.stats?.attendance_rate ??
-    data?.attendance_summary?.attendance_rate ??
-    data?.attendance_summary?.percentage ??
-    student?.attendance_percentage ??
-    0;
-  const pendingCount =
-    data?.stats?.pending_assignments ??
-    data?.stats?.unsubmitted_assignments ??
-    urgentAssignments.length;
-  const rankDisplay = myRank ?? data?.stats?.rating_position ?? student?.rating_position ?? 1;
-  const totalStudentsDisplay =
-    data?.stats?.total_students ?? totalRanked ?? student?.total_students ?? 1;
+      data?.stats?.attendance_rate ??
+      data?.attendance_summary?.attendance_rate ??
+      data?.attendance_summary?.percentage ??
+      student?.attendance_percentage,
+    0
+  );
+  const pendingCount = toNum(
+    data?.stats?.pending_assignments ?? data?.stats?.unsubmitted_assignments,
+    urgentAssignments.length
+  );
+  const rankDisplay = myRank ?? toNum(data?.stats?.rating_position ?? student?.rating_position, 1);
+  const totalStudentsDisplay = toNum(
+    data?.stats?.total_students ?? totalRanked ?? student?.total_students,
+    1
+  );
+
+  // Greeting can be a string or an object { full_name, quote }
+  const greetingTitle =
+    typeof data?.greeting === 'string'
+      ? data.greeting
+      : data?.greeting && typeof data.greeting === 'object'
+      ? data.greeting.full_name
+        ? `Xush kelibsiz, ${toText(data.greeting.full_name)}!`
+        : toText(student?.full_name || student?.username)
+      : '';
+  const greetingQuote =
+    data?.greeting && typeof data.greeting === 'object'
+      ? toText(data.greeting.quote)
+      : '';
 
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
@@ -195,15 +227,24 @@ export const DashboardPage: React.FC = () => {
         description="3-Politexnikum talabalar dashboardi - GPA, dars jadvali, baholar va topshiriqlar statistikasi."
       />
 
-      {data?.greeting && (
+      {(greetingTitle || nextLesson) && (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-foreground">
-            {data.greeting}
-          </h1>
+          <div>
+            {greetingTitle && (
+              <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-foreground">
+                {greetingTitle}
+              </h1>
+            )}
+            {greetingQuote && (
+              <p className="text-xs sm:text-sm text-muted-foreground mt-0.5 italic">
+                {greetingQuote}
+              </p>
+            )}
+          </div>
           {nextLesson && (
             <Badge variant="outline" className="self-start sm:self-auto gap-1.5 py-1 px-3 rounded-xl text-xs">
               <Clock className="h-3.5 w-3.5 text-primary" />
-              Keyingi dars: {nextLesson.subject} ({formatTime(nextLesson.start_time)})
+              Keyingi dars: {toText(nextLesson.subject)} ({formatTime(nextLesson.start_time)})
             </Badge>
           )}
         </div>
@@ -396,18 +437,18 @@ export const DashboardPage: React.FC = () => {
                   >
                     <div className="space-y-1 min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="font-bold text-sm text-foreground truncate">{assignment.title}</span>
+                        <span className="font-bold text-sm text-foreground truncate">{toText(assignment.title)}</span>
                         <Badge variant="outline" className="text-[10px] uppercase font-bold shrink-0">
-                          {assignment.kind_display}
+                          {toText(assignment.kind_display)}
                         </Badge>
                       </div>
-                      <p className="text-xs text-muted-foreground truncate">{assignment.subject}</p>
+                      <p className="text-xs text-muted-foreground truncate">{toText(assignment.subject)}</p>
                     </div>
 
                     <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
                       <div className="text-right">
                         <span className="text-xs font-semibold text-amber-500 block">
-                          {assignment.days_left}
+                          {toText(assignment.days_left)}
                         </span>
                         <span className="text-[10px] text-muted-foreground">
                           {formatDate(assignment.due_date)}
@@ -464,12 +505,12 @@ export const DashboardPage: React.FC = () => {
                       </span>
                       {lesson.room && (
                         <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground font-mono">
-                          {lesson.room}
+                          {toText(lesson.room)}
                         </span>
                       )}
                     </div>
-                    <p className="text-xs sm:text-sm font-bold text-foreground">{lesson.subject}</p>
-                    <p className="text-xs text-muted-foreground">{lesson.teacher}</p>
+                    <p className="text-xs sm:text-sm font-bold text-foreground">{toText(lesson.subject)}</p>
+                    <p className="text-xs text-muted-foreground">{toText(lesson.teacher)}</p>
                   </div>
                 ))
               )}
@@ -534,7 +575,7 @@ export const DashboardPage: React.FC = () => {
                           goal.is_done ? 'line-through text-muted-foreground' : 'text-foreground font-medium'
                         }`}
                       >
-                        {goal.title}
+                        {toText(goal.title)}
                       </span>
                     </div>
                   ))
@@ -557,10 +598,10 @@ export const DashboardPage: React.FC = () => {
               ) : (
                 <div className="space-y-2">
                   <h4 className="text-xs font-bold text-foreground">
-                    {announcements[0].title}
+                    {toText(announcements[0].title)}
                   </h4>
                   <p className="text-xs text-muted-foreground line-clamp-3 leading-relaxed">
-                    {announcements[0].text}
+                    {toText(announcements[0].text)}
                   </p>
                   <div className="pt-2 flex items-center justify-between text-[11px] text-muted-foreground">
                     <span>{formatDate(announcements[0].created_at)}</span>
@@ -576,4 +617,12 @@ export const DashboardPage: React.FC = () => {
       </div>
     </div>
   );
+};
+
+export const DashboardPage: React.FC = () => {
+  const { user, userInfo } = useAuth();
+  const role = userInfo?.role ?? user?.role;
+  if (role === 'admin') return <AdminDashboardPage />;
+  if (role === 'teacher') return <TeacherDashboardPage />;
+  return <StudentDashboardContent />;
 };

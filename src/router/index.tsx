@@ -1,5 +1,5 @@
 import React from 'react';
-import { createBrowserRouter, Navigate, Outlet } from 'react-router-dom';
+import { createBrowserRouter, Navigate, Outlet, useRouteError } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 
@@ -57,10 +57,32 @@ const RoleDashboardRoute: React.FC<{ role: 'admin' | 'teacher' | 'student'; elem
   return currentRole === role ? element : <Navigate to="/dashboard" replace />;
 };
 
+const RouteErrorFallback: React.FC = () => {
+  const error = useRouteError() as Error | undefined;
+  return (
+    <div className="min-h-screen flex items-center justify-center p-6 bg-background text-foreground">
+      <div className="max-w-md w-full rounded-2xl border border-border bg-card p-6 text-center space-y-3 shadow-lg">
+        <h2 className="text-lg font-bold">Sahifani yuklashda xatolik</h2>
+        <p className="text-xs text-muted-foreground">
+          {error?.message || "Kutilmagan xatolik yuz berdi. Sahifani qayta yuklang."}
+        </p>
+        <button
+          type="button"
+          onClick={() => window.location.reload()}
+          className="px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-semibold cursor-pointer"
+        >
+          Qayta yuklash
+        </button>
+      </div>
+    </div>
+  );
+};
+
 export const router = createBrowserRouter([
   // Public Login Route
   {
     element: <PublicRoute />,
+    errorElement: <RouteErrorFallback />,
     children: [
       {
         path: '/login',
@@ -73,6 +95,7 @@ export const router = createBrowserRouter([
   {
     path: '/',
     element: <ProtectedRoute />,
+    errorElement: <RouteErrorFallback />,
     children: [
       {
         index: true,

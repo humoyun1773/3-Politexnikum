@@ -21,7 +21,11 @@ const END_HOUR = 19;
 const HOUR_HEIGHT = 65;
 const START_MINUTE = START_HOUR * 60;
 const TIMELINE_HEIGHT = (END_HOUR - START_HOUR) * HOUR_HEIGHT;
-const toMinutes = (time: string) => { const [h, m] = time.slice(0, 5).split(':').map(Number); return h * 60 + m; };
+const toMinutes = (time?: string) => {
+  if (!time) return START_MINUTE;
+  const [h, m] = time.slice(0, 5).split(':').map(Number);
+  return (Number.isFinite(h) ? h : START_HOUR) * 60 + (Number.isFinite(m) ? m : 0);
+};
 
 export const SchedulePage: React.FC = () => {
   const currentDay = new Date().getDay();
@@ -75,7 +79,7 @@ export const SchedulePage: React.FC = () => {
                       const start = toMinutes(lesson.start_time); const end = toMinutes(lesson.end_time);
                       const top = ((start - START_MINUTE) / 60) * HOUR_HEIGHT;
                       const height = ((end - start) / 60) * HOUR_HEIGHT;
-                      return <div key={lesson.id} className={`absolute inset-x-2 z-10 overflow-hidden rounded-xl border p-3 shadow-md transition-all hover:z-20 hover:-translate-y-0.5 hover:shadow-xl ${COLORS[(lesson.id - 1) % COLORS.length]}`} style={{ top: top + 2, height: Math.max(height - 4, 48) }} title={`${formatTime(lesson.start_time)}–${formatTime(lesson.end_time)}`}>
+                      return <div key={lesson.id} className={`absolute inset-x-2 z-10 overflow-hidden rounded-xl border p-3 shadow-md transition-all hover:z-20 hover:-translate-y-0.5 hover:shadow-xl ${COLORS[Math.abs((lesson.id || 1) - 1) % COLORS.length]}`} style={{ top: top + 2, height: Math.max(height - 4, 48) }} title={`${formatTime(lesson.start_time)}–${formatTime(lesson.end_time)}`}>
                         <div className="flex items-start justify-between gap-2"><strong className="truncate text-sm font-extrabold">{lesson.group_name || lesson.subject}</strong><span className="shrink-0 rounded-md bg-white/70 px-1.5 py-0.5 font-mono text-[9px] font-bold">{formatTime(lesson.start_time)}–{formatTime(lesson.end_time)}</span></div>
                         <p className="mt-1 truncate text-[11px] font-semibold opacity-70">{lesson.subject}</p>
                         <div className="mt-2 space-y-1 text-[10px] opacity-80"><span className="flex items-center gap-1 truncate"><UserRound className="h-3 w-3 shrink-0" /> {lesson.teacher}</span><span className="flex items-center gap-1"><UsersRound className="h-3 w-3" /> {lesson.students_count ?? 0} nafar</span></div>

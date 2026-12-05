@@ -7,7 +7,7 @@ export const scheduleService = {
     const response = await apiClient.get<Lesson[]>('/api/schedule/', {
       params: queryParams,
     });
-    return response.data || [];
+    return Array.isArray(response.data) ? response.data : [];
   },
 
   async getTodaySchedule(): Promise<Lesson[]> {
@@ -25,7 +25,15 @@ export const scheduleService = {
   },
 
   async getNextLesson(): Promise<Lesson | null> {
-    const response = await apiClient.get<Lesson | null>('/api/schedule/next/');
-    return response.data || null;
+    try {
+      const response = await apiClient.get<Lesson | null>('/api/schedule/next/');
+      const data = response.data;
+      if (data && typeof data === 'object' && 'subject' in data) {
+        return data;
+      }
+      return null;
+    } catch {
+      return null;
+    }
   },
 };

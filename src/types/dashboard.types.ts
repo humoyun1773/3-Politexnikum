@@ -6,6 +6,11 @@ import { Announcement } from './announcements.types';
 import { AttendanceSummary } from './attendance.types';
 import { Goal } from './goals.types';
 
+export interface DashboardGreeting {
+  full_name?: string;
+  quote?: string;
+}
+
 export interface DashboardStats {
   attendance_percentage?: number;
   attendance_rate?: number;
@@ -19,7 +24,7 @@ export interface DashboardStats {
 }
 
 export interface DashboardData {
-  greeting?: string;
+  greeting?: string | DashboardGreeting;
   profile?: Partial<StudentProfile> & {
     full_name?: string;
     direction?: string;
