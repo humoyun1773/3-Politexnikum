@@ -12,10 +12,8 @@ export const authService = {
     const response = await apiClient.post<LoginResponse>(
       '/api/auth/login/',
       {
-        // Swagger uses `username`; the deployed backend has also used `login`.
-        // Sending both keeps the client compatible with both serializer versions.
+        // Swagger TokenObtainPair accepts exactly these credential fields.
         username: credentials.login,
-        login: credentials.login,
         password: credentials.password,
       }
     );
