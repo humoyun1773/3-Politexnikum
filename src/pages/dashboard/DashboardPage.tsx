@@ -22,7 +22,6 @@ import { SEO } from '@/components/common/SEO';
 import { useAuth } from '@/context/AuthContext';
 import {
   dashboardService,
-  scheduleService,
   goalsService,
 } from '@/services';
 import { DashboardData, Lesson, Grade, Assignment, Goal, Announcement } from '@/types';
@@ -77,11 +76,9 @@ const StudentDashboardContent: React.FC = () => {
   const loadAllDashboardData = async () => {
     setLoading(true);
     try {
-      const [dashRes, schedRes, goalsRes] = await Promise.allSettled([
-        dashboardService.getDashboardData(),
-        scheduleService.getTodaySchedule(),
-        goalsService.getGoals(),
-      ]);
+      // The dashboard endpoint already contains today's lessons, next lesson,
+      // announcements and goals. Keep initial dashboard load to one request.
+      const [dashRes] = await Promise.allSettled([dashboardService.getDashboardData()]);
 
       if (dashRes.status === 'fulfilled' && dashRes.value) {
         const d = dashRes.value;
@@ -93,21 +90,11 @@ const StudentDashboardContent: React.FC = () => {
         if (Array.isArray(dashAssign)) setAssignments(dashAssign);
         const dashAnn = d.recent_announcements || d.announcements;
         if (Array.isArray(dashAnn)) setAnnouncements(dashAnn);
+        if (Array.isArray(d.goals)) setGoals(d.goals);
         if (d.stats?.rating_position !== undefined) setMyRank(toNum(d.stats.rating_position, 0) || null);
         if (d.stats?.total_students !== undefined) setTotalRanked(toNum(d.stats.total_students, 0) || null);
       }
 
-      if (schedRes.status === 'fulfilled' && Array.isArray(schedRes.value)) {
-        setTodayLessons(schedRes.value);
-        const now = new Date();
-        const nowTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-        const upcoming = schedRes.value.find((l) => (l.start_time || '').slice(0, 5) >= nowTime);
-        if (upcoming) setNextLesson(upcoming);
-      }
-
-      if (goalsRes.status === 'fulfilled' && Array.isArray(goalsRes.value)) {
-        setGoals(goalsRes.value);
-      }
     } finally {
       setLoading(false);
     }

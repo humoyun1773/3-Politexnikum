@@ -74,10 +74,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setIsLoading(true);
     try {
       const res = await authService.login(credentials);
-      // The login response includes the authenticated user, so this flow stays
-      // to one network request. The fallback is only for older backends that
-      // do not return `user` in the login response.
-      const info = res.user || (await authService.getMe());
+      // Login response contains the user. Never follow it with /auth/me/;
+      // keeping this strict guarantees a single request for the login action.
+      if (!res.user) throw new Error('Login javobida foydalanuvchi maʼlumoti yo‘q');
+      const info = res.user;
       setUserInfo(info);
       setIsAuthenticated(true);
       setUser(buildProfileFromUserInfo(info));
