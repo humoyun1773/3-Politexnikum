@@ -2,6 +2,7 @@ import { apiClient } from './api';
 import {
   Notification,
   NotificationFilterParams,
+  UnreadCountResponse,
 } from '@/types/notifications.types';
 
 export const notificationsService = {
@@ -39,17 +40,18 @@ export const notificationsService = {
   },
 
   // DELETE clear read notifications
-  async clearRead(): Promise<void> {
-    await apiClient.delete('/api/notifications/clear-read/');
+  async clearRead(): Promise<{ deleted?: number }> {
+    const response = await apiClient.delete<{ deleted?: number }>('/api/notifications/clear-read/');
+    return response.data || {};
   },
 
   // GET unread count
   async getUnreadCount(): Promise<number> {
     try {
-      const response = await apiClient.get<{ count: number }>(
+      const response = await apiClient.get<UnreadCountResponse>(
         '/api/notifications/unread-count/'
       );
-      return response.data?.count ?? 0;
+      return response.data?.unread_count ?? response.data?.count ?? 0;
     } catch {
       return 0;
     }

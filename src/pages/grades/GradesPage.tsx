@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { GraduationCap, Award, TrendingUp, Search, Inbox, CheckCircle2 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
 import { SEO } from '@/components/common/SEO';
 import { gradesService } from '@/services/grades.service';
 import { Grade } from '@/types/grades.types';
@@ -22,6 +21,8 @@ export const GradesPage: React.FC = () => {
     try {
       const data = await gradesService.getGrades();
       setGrades(data || []);
+    } catch {
+      setGrades([]);
     } finally {
       setLoading(false);
     }
@@ -36,11 +37,14 @@ export const GradesPage: React.FC = () => {
 
   const averageScore =
     grades.length > 0
-      ? (grades.reduce((acc, g) => acc + g.score, 0) / grades.length).toFixed(1)
-      : '0.0';
+      ? (grades.reduce((acc, g) => acc + g.score, 0) / grades.length).toFixed(2)
+      : '0.00';
 
   const highestScore =
     grades.length > 0 ? Math.max(...grades.map((g) => g.score)) : 0;
+
+  const isFivePoint = highestScore <= 5;
+  const maxLabel = isFivePoint ? '5 baho' : '100 ball';
 
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
@@ -52,7 +56,7 @@ export const GradesPage: React.FC = () => {
       <div>
         <h2 className="text-2xl font-bold tracking-tight text-foreground">Baholar & O'zlashtirish</h2>
         <p className="text-sm text-muted-foreground">
-          Oraliq, yakuniy va joriy nazorat natijalari
+          Fanlar bo'yicha olingan baholar va o'zlashtirish natijalari
         </p>
       </div>
 
@@ -61,10 +65,10 @@ export const GradesPage: React.FC = () => {
         <Card className="shadow-sm rounded-2xl">
           <CardContent className="p-5 flex items-center justify-between">
             <div>
-              <p className="text-xs text-muted-foreground font-medium">O'rtacha o'zlashtirish bali</p>
-              <p className="text-2xl font-extrabold text-foreground mt-1">{averageScore} ball</p>
+              <p className="text-xs text-muted-foreground font-medium">O'rtacha baho</p>
+              <p className="text-2xl font-extrabold text-foreground mt-1">{averageScore}</p>
               <p className="text-[11px] text-emerald-500 font-medium flex items-center gap-1 mt-0.5">
-                <CheckCircle2 className="h-3 w-3" /> 100 ballik shkala
+                <CheckCircle2 className="h-3 w-3" /> {isFivePoint ? '5 ballik shkala' : '100 ballik shkala'}
               </p>
             </div>
             <div className="h-12 w-12 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-md shadow-blue-500/25">
@@ -76,9 +80,9 @@ export const GradesPage: React.FC = () => {
         <Card className="shadow-sm rounded-2xl">
           <CardContent className="p-5 flex items-center justify-between">
             <div>
-              <p className="text-xs text-muted-foreground font-medium">Eng yuqori ball</p>
-              <p className="text-2xl font-extrabold text-foreground mt-1">{highestScore} ball</p>
-              <p className="text-[11px] text-muted-foreground mt-0.5">Maksimal: 100 ball</p>
+              <p className="text-xs text-muted-foreground font-medium">Eng yuqori baho</p>
+              <p className="text-2xl font-extrabold text-foreground mt-1">{highestScore}</p>
+              <p className="text-[11px] text-muted-foreground mt-0.5">Maksimal: {maxLabel}</p>
             </div>
             <div className="h-12 w-12 rounded-2xl bg-gradient-to-tr from-amber-500 to-orange-600 text-white flex items-center justify-center shadow-md shadow-amber-500/25">
               <Award className="h-6 w-6" />
@@ -105,7 +109,7 @@ export const GradesPage: React.FC = () => {
         <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4">
           <div>
             <CardTitle className="text-base font-bold">Baholar qaydnomasi</CardTitle>
-            <CardDescription className="text-xs">Barcha baholangan amaliy va nazorat ishlari ro'yxati</CardDescription>
+            <CardDescription className="text-xs">Barcha fanlardan olingan baholar ro'yxati</CardDescription>
           </div>
           <div className="relative w-full sm:w-64">
             <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
@@ -132,14 +136,14 @@ export const GradesPage: React.FC = () => {
             </div>
           ) : (
             <div className="overflow-x-auto overscroll-x-contain">
-              <table className="w-full min-w-[760px] text-left border-collapse text-xs sm:text-sm">
+              <table className="w-full min-w-[640px] text-left border-collapse text-xs sm:text-sm">
                 <thead>
                   <tr className="border-b border-border/80 text-muted-foreground text-[11px] uppercase tracking-wider font-semibold">
                     <th className="py-3 px-3">Fan nomi</th>
-                    <th className="py-3 px-3">Topshiriq turi</th>
+                    <th className="py-3 px-3">Turi</th>
                     <th className="py-3 px-3">O'qituvchi</th>
                     <th className="py-3 px-3">Sana</th>
-                    <th className="py-3 px-3 text-right">Ball</th>
+                    <th className="py-3 px-3 text-right">Baho</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border/50">
@@ -151,19 +155,19 @@ export const GradesPage: React.FC = () => {
                           {grade.subject}
                         </td>
                         <td className="py-3.5 px-3 text-muted-foreground">
-                          {grade.type || 'Amaliyot / Nazorat'}
+                          {grade.type || 'Joriy baho'}
                         </td>
                         <td className="py-3.5 px-3 text-muted-foreground">
-                          {grade.teacher || 'Kafedra'}
+                          {grade.teacher || '—'}
                         </td>
                         <td className="py-3.5 px-3 text-muted-foreground font-mono text-xs">
-                          {formatDate(grade.date)}
+                          {grade.date ? formatDate(grade.date) : '—'}
                         </td>
                         <td className="py-3.5 px-3 text-right">
                           <span
                             className={`inline-flex items-center px-2.5 py-1 rounded-lg font-bold font-mono text-xs ${color.bg} ${color.text} border ${color.border}`}
                           >
-                            {grade.score} ball
+                            {grade.score} {grade.score <= 5 ? 'baho' : 'ball'}
                           </span>
                         </td>
                       </tr>

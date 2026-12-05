@@ -1,21 +1,30 @@
 import { apiClient } from './api';
 import {
-  TokenObtainPairRequest,
-  TokenObtainPairResponse,
+  LoginRequest,
+  LoginResponse,
   TokenRefreshRequest,
   TokenRefreshResponse,
+  UserInfo,
 } from '@/types/auth.types';
 
 export const authService = {
-  async login(credentials: TokenObtainPairRequest): Promise<TokenObtainPairResponse> {
-    const response = await apiClient.post<TokenObtainPairResponse>(
+  async login(credentials: LoginRequest): Promise<LoginResponse> {
+    const response = await apiClient.post<LoginResponse>(
       '/api/auth/login/',
-      credentials
+      {
+        login: credentials.login,
+        password: credentials.password,
+      }
     );
     if (response.data.access) {
       localStorage.setItem('access_token', response.data.access);
       localStorage.setItem('refresh_token', response.data.refresh);
     }
+    return response.data;
+  },
+
+  async getMe(): Promise<UserInfo> {
+    const response = await apiClient.get<UserInfo>('/api/auth/me/');
     return response.data;
   },
 

@@ -2,19 +2,28 @@ export * as OpenAPI from './openapi.types';
 export type {
   CategoryEnum,
   KindEnum,
+  LanguageEnum,
   StatusEnum,
   WeekdayEnum,
   Announcement,
   AttendanceItem,
+  Attendance,
   Book,
+  ChangePassword,
   Goal,
   PatchedGoal,
   Grade,
   Lesson,
+  LoginInput,
+  LoginResponse,
   Notification,
   PatchedNotification,
+  PatchedProfileUpdate,
+  Student,
+  Submission,
   TokenObtainPair,
   TokenRefresh,
+  UserInfo,
 } from './openapi.types';
 export * from './auth.types';
 export * from './schedule.types';

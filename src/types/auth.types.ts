@@ -1,13 +1,8 @@
-export type { TokenObtainPair, TokenRefresh } from './openapi.types';
+export type { LoginInput, LoginResponse, TokenObtainPair, TokenRefresh, UserInfo } from './openapi.types';
 
-export interface TokenObtainPairRequest {
-  username: string;
-  password?: string;
-}
-
-export interface TokenObtainPairResponse {
-  access: string;
-  refresh: string;
+export interface LoginRequest {
+  login: string;
+  password: string;
 }
 
 export interface TokenRefreshRequest {

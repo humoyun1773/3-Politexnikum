@@ -2,8 +2,9 @@ import { apiClient } from './api';
 import { Book } from '@/types/library.types';
 
 export const libraryService = {
-  async getBooks(): Promise<Book[]> {
-    const response = await apiClient.get<Book[]>('/api/library/');
+  async getBooks(q?: string): Promise<Book[]> {
+    const params = q?.trim() ? { q: q.trim() } : undefined;
+    const response = await apiClient.get<Book[]>('/api/books/', { params });
     return response.data || [];
   },
 };

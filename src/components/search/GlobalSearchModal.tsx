@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, BookOpen, Calendar, FileText, Bell, ArrowRight } from 'lucide-react';
+import { Search, BookOpen, Calendar, FileText, Bell, ArrowRight, GraduationCap } from 'lucide-react';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { searchService } from '@/services/student.service';
+import { searchService } from '@/services/search.service';
+import { libraryService } from '@/services/library.service';
+import { useAuth } from '@/context/AuthContext';
 import { Lesson, Assignment, Book, Announcement } from '@/types/api.types';
 
 interface GlobalSearchModalProps {
@@ -12,39 +14,53 @@ interface GlobalSearchModalProps {
 }
 
 export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({ open, onOpenChange }) => {
+  const { user } = useAuth();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<{
+    subjects: any[];
     lessons: Lesson[];
     assignments: Assignment[];
     books: Book[];
     announcements: Announcement[];
-  }>({ lessons: [], assignments: [], books: [], announcements: [] });
+  }>({ subjects: [], lessons: [], assignments: [], books: [], announcements: [] });
   const [isSearching, setIsSearching] = useState(false);
   const navigate = useNavigate();
 
+  const isStaff = user?.role === 'teacher' || user?.role === 'admin';
+
   useEffect(() => {
-    if (!query.trim()) {
-      setResults({ lessons: [], assignments: [], books: [], announcements: [] });
+    const trimmed = query.trim();
+    if (trimmed.length < 2) {
+      setResults({ subjects: [], lessons: [], assignments: [], books: [], announcements: [] });
       return;
     }
 
     const timer = setTimeout(async () => {
       setIsSearching(true);
       try {
-        const res = await searchService.search(query);
-        setResults({
-          lessons: res.lessons || [],
-          assignments: res.assignments || [],
-          books: res.books || [],
-          announcements: res.announcements || [],
-        });
+        if (isStaff) {
+          // Staff roles can search library books via /api/books/?q=
+          const books = await libraryService.getBooks(trimmed);
+          setResults({ subjects: [], lessons: [], assignments: [], books: books || [], announcements: [] });
+        } else {
+          const res = await searchService.search(trimmed);
+          setResults({
+            subjects: res.subjects || [],
+            lessons: res.lessons || [],
+            assignments: res.assignments || [],
+            books: res.books || [],
+            announcements: res.announcements || [],
+          });
+        }
+      } catch {
+        setResults({ subjects: [], lessons: [], assignments: [], books: [], announcements: [] });
       } finally {
         setIsSearching(false);
       }
     }, 250);
 
     return () => clearTimeout(timer);
-  }, [query]);
+  }, [query, isStaff]);
 
   const handleSelect = (path: string) => {
     onOpenChange(false);
@@ -52,6 +68,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({ open, onOp
   };
 
   const hasResults =
+    results.subjects.length > 0 ||
     results.lessons.length > 0 ||
     results.assignments.length > 0 ||
     results.books.length > 0 ||
@@ -65,7 +82,11 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({ open, onOp
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Fan, topshiriq, o'qituvchi yoki kitob qidirish..."
+            placeholder={
+              isStaff
+                ? 'Kutubxona kitoblaridan qidirish (kamida 2 belgi)...'
+                : "Fan, topshiriq, o'qituvchi yoki kitob qidirish (kamida 2 belgi)..."
+            }
             className="h-14 border-0 shadow-none focus-visible:ring-0 text-base px-0"
             autoFocus
           />
@@ -75,15 +96,49 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({ open, onOp
         </div>
 
         <div className="max-h-[60vh] overflow-y-auto p-4 space-y-4">
-          {!query && (
+          {query.trim().length < 2 && (
             <div className="py-8 text-center text-sm text-muted-foreground">
-              Qidiruv so'zini kiriting (masalan: "React", "SQL", "Nazorat", "Hakimov")...
+              Qidirish uchun kamida 2 ta belgi kiriting (masalan: "Python", "Matematika", "Nazorat")...
             </div>
           )}
 
-          {query && !isSearching && !hasResults && (
+          {query.trim().length >= 2 && isSearching && (
+            <div className="py-8 text-center text-sm text-muted-foreground">
+              Qidirilmoqda...
+            </div>
+          )}
+
+          {query.trim().length >= 2 && !isSearching && !hasResults && (
             <div className="py-8 text-center text-sm text-muted-foreground">
               "{query}" bo'yicha hech narsa topilmadi.
+            </div>
+          )}
+
+          {results.subjects.length > 0 && (
+            <div>
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground px-2 mb-1.5">
+                <GraduationCap className="h-3.5 w-3.5 text-indigo-500" />
+                <span>Fanlar</span>
+              </div>
+              <div className="space-y-1">
+                {results.subjects.map((subj: any, idx: number) => (
+                  <div
+                    key={subj.id || idx}
+                    onClick={() => handleSelect('/grades')}
+                    className="flex items-center justify-between p-2.5 rounded-lg hover:bg-accent cursor-pointer group transition-colors"
+                  >
+                    <div>
+                      <p className="text-sm font-medium text-foreground group-hover:text-primary transition-colors">
+                        {subj.name || subj.title || subj.subject || String(subj)}
+                      </p>
+                      {subj.teacher && (
+                        <p className="text-xs text-muted-foreground">{subj.teacher}</p>
+                      )}
+                    </div>
+                    <ArrowRight className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+                  </div>
+                ))}
+              </div>
             </div>
           )}
 
@@ -160,7 +215,9 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({ open, onOp
                       <p className="text-sm font-medium text-foreground group-hover:text-primary transition-colors">
                         {book.title}
                       </p>
-                      <p className="text-xs text-muted-foreground">Muallif: {book.author}</p>
+                      {book.author && (
+                        <p className="text-xs text-muted-foreground">Muallif: {book.author}</p>
+                      )}
                     </div>
                     <ArrowRight className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
                   </div>

@@ -11,17 +11,21 @@ export const scheduleService = {
   },
 
   async getTodaySchedule(): Promise<Lesson[]> {
-    const response = await apiClient.get<Lesson[]>('/api/schedule/today/');
-    return response.data || [];
+    const response = await apiClient.get<Lesson[] | Lesson>('/api/schedule/today/');
+    const data = response.data;
+    if (Array.isArray(data)) return data;
+    return data ? [data] : [];
   },
 
   async getWeekSchedule(): Promise<Lesson[]> {
-    const response = await apiClient.get<Lesson[]>('/api/schedule/week/');
-    return response.data || [];
+    const response = await apiClient.get<Lesson[] | Lesson>('/api/schedule/week/');
+    const data = response.data;
+    if (Array.isArray(data)) return data;
+    return data ? [data] : [];
   },
 
   async getNextLesson(): Promise<Lesson | null> {
-    const response = await apiClient.get<Lesson>('/api/schedule/next/');
-    return response.data;
+    const response = await apiClient.get<Lesson | null>('/api/schedule/next/');
+    return response.data || null;
   },
 };

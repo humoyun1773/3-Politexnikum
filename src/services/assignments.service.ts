@@ -1,5 +1,5 @@
 import { apiClient } from './api';
-import { Assignment, AssignmentSubmitPayload } from '@/types/assignments.types';
+import { Assignment, AssignmentSubmitPayload, Submission } from '@/types/assignments.types';
 
 export const assignmentsService = {
   async getAssignments(): Promise<Assignment[]> {
@@ -15,16 +15,24 @@ export const assignmentsService = {
   async submitAssignment(
     id: number,
     data: FormData | AssignmentSubmitPayload
-  ): Promise<Assignment> {
-    const headers =
-      data instanceof FormData
-        ? { 'Content-Type': 'multipart/form-data' }
-        : { 'Content-Type': 'application/json' };
+  ): Promise<Submission> {
+    let body: FormData | Record<string, string>;
+    if (data instanceof FormData) {
+      body = data;
+    } else if (data.file) {
+      const formData = new FormData();
+      formData.append('file', data.file);
+      if (data.comment?.trim()) {
+        formData.append('comment', data.comment.trim());
+      }
+      body = formData;
+    } else {
+      body = { comment: data.comment?.trim() || '' };
+    }
 
-    const response = await apiClient.post<Assignment>(
+    const response = await apiClient.post<Submission>(
       `/api/assignments/${id}/submit/`,
-      data,
-      { headers }
+      body
     );
     return response.data;
   },

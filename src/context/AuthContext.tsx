@@ -1,13 +1,14 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { StudentProfile } from '@/types/profile.types';
+import { StudentProfile, UserInfo } from '@/types/profile.types';
 import { authService } from '@/services/auth.service';
-import { profileService } from '@/services/profile.service';
+import { mapStudentToProfile, profileService } from '@/services/profile.service';
 
 interface AuthContextType {
   user: StudentProfile | null;
+  userInfo: UserInfo | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  login: (credentials: { username: string; password: string }) => Promise<void>;
+  login: (credentials: { login: string; password: string }) => Promise<void>;
   logout: () => void;
   refreshUser: () => Promise<void>;
   updateUser: (updatedData: Partial<StudentProfile>) => void;
@@ -15,32 +16,62 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+const isStudentRole = (info?: UserInfo | null): boolean =>
+  Boolean(info && (info.role === 'student' || info.roles?.includes('student')));
+
+const buildProfileFromUserInfo = (info: UserInfo): StudentProfile =>
+  mapStudentToProfile(
+    {
+      id: info.id,
+      full_name: info.username,
+      group: info.role === 'admin' ? 'Administrator' : info.role === 'teacher' ? "O'qituvchi" : '',
+      direction: info.role === 'admin' ? 'Tizim boshqaruvi' : info.role === 'teacher' ? "O'quv bo'limi" : '',
+    },
+    info
+  );
+
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<StudentProfile | null>(null);
+  const [userInfo, setUserInfo] = useState<UserInfo | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
+
+  const loadUserDetails = async (info: UserInfo): Promise<StudentProfile> => {
+    if (isStudentRole(info)) {
+      try {
+        return await profileService.getProfile(info);
+      } catch {
+        return buildProfileFromUserInfo(info);
+      }
+    }
+    return buildProfileFromUserInfo(info);
+  };
 
   const checkAuth = async () => {
     setIsLoading(true);
     const token = authService.getStoredAccessToken();
     if (token) {
-      setIsAuthenticated(true);
       try {
-        const profile = await profileService.getProfile();
+        const info = await authService.getMe();
+        setUserInfo(info);
+        setIsAuthenticated(true);
+        const profile = await loadUserDetails(info);
         setUser(profile);
       } catch (err: any) {
-        if (err?.response?.status === 401 || err?.response?.status === 403) {
-          // Token invalid or expired — log out
+        if (err?.response?.status === 401) {
           authService.logout();
           setIsAuthenticated(false);
           setUser(null);
+          setUserInfo(null);
+        } else {
+          // Network or temporary server error: keep token state
+          setIsAuthenticated(true);
         }
-        // If network error, keep authenticated but user will be null
-        // Pages will show loading/empty state until reconnected
       }
     } else {
       setIsAuthenticated(false);
       setUser(null);
+      setUserInfo(null);
     }
     setIsLoading(false);
   };
@@ -49,21 +80,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     checkAuth();
   }, []);
 
-  const login = async (credentials: { username: string; password: string }) => {
+  const login = async (credentials: { login: string; password: string }) => {
     setIsLoading(true);
     try {
-      await authService.login(credentials);
+      const res = await authService.login(credentials);
+      const info = res.user || (await authService.getMe());
+      setUserInfo(info);
       setIsAuthenticated(true);
-      try {
-        const profile = await profileService.getProfile();
-        setUser(profile);
-      } catch {
-        // profile fetch failed but login succeeded — keep authenticated
-      }
+      const profile = await loadUserDetails(info);
+      setUser(profile);
     } catch (err) {
       setIsAuthenticated(false);
       setUser(null);
-      throw err; // re-throw so LoginPage can catch and show error message
+      setUserInfo(null);
+      throw err;
     } finally {
       setIsLoading(false);
     }
@@ -73,11 +103,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     authService.logout();
     setIsAuthenticated(false);
     setUser(null);
+    setUserInfo(null);
   };
 
   const refreshUser = async () => {
     try {
-      const profile = await profileService.getProfile();
+      const info = await authService.getMe();
+      setUserInfo(info);
+      const profile = await loadUserDetails(info);
       setUser(profile);
     } catch {
       // ignore
@@ -87,8 +120,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const updateUser = (updatedData: Partial<StudentProfile>) => {
     setUser((prev) => {
       if (!prev) return null;
-      const updated = { ...prev, ...updatedData };
-      return updated;
+      return { ...prev, ...updatedData };
     });
   };
 
@@ -96,6 +128,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     <AuthContext.Provider
       value={{
         user,
+        userInfo,
         isAuthenticated,
         isLoading,
         login,

@@ -14,14 +14,19 @@ export const LibraryPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    loadBooks();
-  }, []);
+    const timer = setTimeout(() => {
+      loadBooks(search);
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [search]);
 
-  const loadBooks = async () => {
+  const loadBooks = async (query?: string) => {
     setLoading(true);
     try {
-      const data = await libraryService.getBooks();
+      const data = await libraryService.getBooks(query);
       setBooks(data || []);
+    } catch {
+      setBooks([]);
     } finally {
       setLoading(false);
     }
@@ -30,7 +35,7 @@ export const LibraryPage: React.FC = () => {
   const filteredBooks = books.filter(
     (b) =>
       b.title.toLowerCase().includes(search.toLowerCase()) ||
-      b.author.toLowerCase().includes(search.toLowerCase()) ||
+      (b.author && b.author.toLowerCase().includes(search.toLowerCase())) ||
       (b.subject && b.subject.toLowerCase().includes(search.toLowerCase()))
   );
 
@@ -82,7 +87,6 @@ export const LibraryPage: React.FC = () => {
               className="overflow-hidden flex flex-col justify-between hover:border-primary/50 transition-all rounded-2xl group shadow-sm hover:shadow-md hover:-translate-y-0.5"
             >
               <div>
-                {/* Book Cover */}
                 <div className="h-44 w-full bg-muted relative overflow-hidden">
                   {book.cover ? (
                     <img
@@ -106,7 +110,9 @@ export const LibraryPage: React.FC = () => {
                   <h4 className="font-bold text-sm text-foreground leading-snug line-clamp-2 group-hover:text-primary transition-colors">
                     {book.title}
                   </h4>
-                  <p className="text-xs text-muted-foreground line-clamp-1">{book.author}</p>
+                  <p className="text-xs text-muted-foreground line-clamp-1">
+                    {book.author || 'Muallif ko‘rsatilmagan'}
+                  </p>
                 </CardContent>
               </div>
 
@@ -122,7 +128,7 @@ export const LibraryPage: React.FC = () => {
                     size="sm"
                     className="w-full rounded-xl text-xs gap-1.5 h-9 font-medium group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary transition-colors"
                   >
-                    <Download className="h-3.5 w-3.5" /> PDF yuklab olish
+                    <Download className="h-3.5 w-3.5" /> Yuklab olish
                   </Button>
                 </a>
               </div>

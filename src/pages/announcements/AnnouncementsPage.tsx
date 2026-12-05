@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Bell, Calendar, Inbox } from 'lucide-react';
+import { Calendar, Inbox, User } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { SEO } from '@/components/common/SEO';
@@ -20,6 +20,8 @@ export const AnnouncementsPage: React.FC = () => {
     try {
       const data = await announcementsService.getAnnouncements();
       setAnnouncements(data || []);
+    } catch {
+      setAnnouncements([]);
     } finally {
       setLoading(false);
     }
@@ -63,7 +65,7 @@ export const AnnouncementsPage: React.FC = () => {
             >
               <CardHeader className="pb-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     {index === 0 && (
                       <Badge variant="destructive" className="text-[10px] uppercase tracking-wider">
                         Muhim
@@ -73,9 +75,15 @@ export const AnnouncementsPage: React.FC = () => {
                       <Calendar className="h-3.5 w-3.5" />
                       {formatDate(item.created_at)}
                     </span>
+                    {item.author_name && (
+                      <span className="text-xs text-muted-foreground flex items-center gap-1">
+                        <User className="h-3.5 w-3.5" />
+                        {item.author_name}
+                      </span>
+                    )}
                   </div>
                   <Badge variant="outline" className="text-xs self-start sm:self-auto">
-                    Rasmiy e'lon
+                    {item.group_name || "Umumiy e'lon"}
                   </Badge>
                 </div>
                 <CardTitle className="text-base sm:text-lg font-bold text-foreground mt-1">

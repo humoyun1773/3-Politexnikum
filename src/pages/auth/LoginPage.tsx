@@ -44,20 +44,23 @@ export const LoginPage: React.FC = () => {
     setError(null);
 
     try {
-      await login({ username: username.trim(), password: password.trim() });
+      await login({ login: username.trim(), password: password.trim() });
       navigate('/dashboard');
     } catch (err: any) {
       let errorMsg = "Login yoki parol noto'g'ri kiritildi";
-      if (err?.response?.data?.detail) {
-        errorMsg = err.response.data.detail;
-      } else if (err?.response?.data?.username) {
-        errorMsg = Array.isArray(err.response.data.username)
-          ? err.response.data.username[0]
-          : err.response.data.username;
-      } else if (err?.response?.data?.password) {
-        errorMsg = Array.isArray(err.response.data.password)
-          ? err.response.data.password[0]
-          : err.response.data.password;
+      const data = err?.response?.data;
+      if (data?.detail) {
+        errorMsg = data.detail;
+      } else if (data?.login) {
+        errorMsg = Array.isArray(data.login) ? data.login[0] : data.login;
+      } else if (data?.username) {
+        errorMsg = Array.isArray(data.username) ? data.username[0] : data.username;
+      } else if (data?.password) {
+        errorMsg = Array.isArray(data.password) ? data.password[0] : data.password;
+      } else if (data?.non_field_errors) {
+        errorMsg = Array.isArray(data.non_field_errors)
+          ? data.non_field_errors[0]
+          : data.non_field_errors;
       } else if (err?.message === 'Network Error') {
         errorMsg = "Serverga ulanishda xatolik yuz berdi. Internet yoki server holatini tekshiring.";
       }

@@ -1,6 +1,7 @@
 import { apiClient } from './api';
 
 export interface SearchResults {
+  subjects?: any[];
   lessons?: any[];
   assignments?: any[];
   books?: any[];
@@ -10,12 +11,13 @@ export interface SearchResults {
 
 export const searchService = {
   async search(query: string): Promise<SearchResults> {
-    if (!query.trim()) {
-      return { lessons: [], assignments: [], books: [], announcements: [] };
+    const trimmed = query.trim();
+    if (trimmed.length < 2) {
+      return { subjects: [], lessons: [], assignments: [], books: [], announcements: [] };
     }
     const response = await apiClient.get<SearchResults>('/api/search/', {
-      params: { q: query },
+      params: { q: trimmed.slice(0, 100) },
     });
-    return response.data || { lessons: [], assignments: [], books: [], announcements: [] };
+    return response.data || { subjects: [], lessons: [], assignments: [], books: [], announcements: [] };
   },
 };

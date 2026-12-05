@@ -1,81 +1,73 @@
 import { apiClient } from './api';
-import { StudentProfile, UpdateProfilePayload } from '@/types/profile.types';
+import {
+  Student,
+  StudentProfile,
+  UpdateProfilePayload,
+  UserInfo,
+} from '@/types/profile.types';
+
+export function mapStudentToProfile(
+  student: Partial<Student> & Record<string, any>,
+  userInfo?: UserInfo | null
+): StudentProfile {
+  const fullName = (student.full_name || '').trim();
+  const parts = fullName ? fullName.split(/\s+/) : [];
+  const firstName = student.first_name || parts[0] || userInfo?.username || '';
+  const lastName = student.last_name || parts.slice(1).join(' ') || '';
+
+  return {
+    id: student.id ?? userInfo?.id ?? 0,
+    username: student.username || userInfo?.username || '',
+    full_name: fullName || `${firstName} ${lastName}`.trim(),
+    first_name: firstName,
+    last_name: lastName,
+    student_id: student.student_id || '',
+    group: student.group || '',
+    direction: student.direction || student.specialty || '',
+    specialty: student.direction || student.specialty || '',
+    course: student.course ?? 0,
+    email: student.email,
+    phone: student.phone,
+    avatar: student.avatar || undefined,
+    gpa: student.gpa ?? 0,
+    attendance_percentage: student.attendance_percentage ?? 0,
+    rating_position: student.rating_position ?? 1,
+    total_students: student.total_students ?? 1,
+    joined_date: student.joined_date,
+    role: userInfo?.role ?? student.role ?? 'student',
+    roles: userInfo?.roles ?? (userInfo?.role ? [userInfo.role] : []),
+  };
+}
 
 export const profileService = {
-  // GET: Profil ma'lumotlarini olish
-  async getProfile(): Promise<StudentProfile> {
-    const response = await apiClient.get<StudentProfile>('/api/profile/');
-    return response.data;
+  // GET: Talaba profil ma'lumotlarini olish (/api/me/)
+  async getProfile(userInfo?: UserInfo | null): Promise<StudentProfile> {
+    const response = await apiClient.get<Student>('/api/me/');
+    return mapStudentToProfile(response.data, userInfo);
   },
 
-  // PATCH: Profilni qisman yangilash
+  // PATCH: Talaba profilini qisman yangilash (/api/me/)
   async updateProfile(
-    payload: UpdateProfilePayload | FormData
+    payload: UpdateProfilePayload | FormData,
+    userInfo?: UserInfo | null
   ): Promise<StudentProfile> {
-    const headers =
-      payload instanceof FormData
-        ? { 'Content-Type': 'multipart/form-data' }
-        : { 'Content-Type': 'application/json' };
-
-    const response = await apiClient.patch<StudentProfile>(
-      '/api/profile/',
-      payload,
-      { headers }
-    );
-    return response.data;
+    const response = await apiClient.patch<Student>('/api/me/', payload);
+    return mapStudentToProfile(response.data, userInfo);
   },
 
-  // PUT: Profilni to'liq yangilash
-  async putProfile(
-    payload: UpdateProfilePayload | FormData
-  ): Promise<StudentProfile> {
-    const headers =
-      payload instanceof FormData
-        ? { 'Content-Type': 'multipart/form-data' }
-        : { 'Content-Type': 'application/json' };
-
-    const response = await apiClient.put<StudentProfile>(
-      '/api/profile/',
-      payload,
-      { headers }
-    );
-    return response.data;
-  },
-
-  // PUT / POST: Rasm (avatar) yuklash
-  async uploadAvatar(file: File): Promise<StudentProfile> {
+  // PATCH: Rasm (avatar) yuklash
+  async uploadAvatar(file: File, userInfo?: UserInfo | null): Promise<StudentProfile> {
     const formData = new FormData();
     formData.append('avatar', file);
-
-    try {
-      const response = await apiClient.put<StudentProfile>(
-        '/api/profile/avatar/',
-        formData,
-        { headers: { 'Content-Type': 'multipart/form-data' } }
-      );
-      return response.data;
-    } catch {
-      // Fallback: umumiy profile endpointiga PATCH/PUT qilish
-      const response = await apiClient.patch<StudentProfile>(
-        '/api/profile/',
-        formData,
-        { headers: { 'Content-Type': 'multipart/form-data' } }
-      );
-      return response.data;
-    }
+    const response = await apiClient.patch<Student>('/api/me/', formData);
+    return mapStudentToProfile(response.data, userInfo);
   },
 
-  // DELETE: Profil rasmini o'chirish
-  async deleteAvatar(): Promise<StudentProfile> {
-    try {
-      const response = await apiClient.delete<StudentProfile>('/api/profile/avatar/');
-      return response.data;
-    } catch {
-      // Fallback: avatar maydonini bo'shatib PATCH/PUT qilish
-      const response = await apiClient.patch<StudentProfile>('/api/profile/', {
-        avatar: '',
-      });
-      return response.data;
-    }
+  // PATCH: Profil rasmini o'chirish
+  async deleteAvatar(userInfo?: UserInfo | null): Promise<StudentProfile> {
+    const response = await apiClient.patch<Student>('/api/me/', {
+      avatar: null,
+    });
+    return mapStudentToProfile(response.data, userInfo);
   },
 };

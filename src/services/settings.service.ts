@@ -1,5 +1,5 @@
 import { apiClient } from './api';
-import { UserSettings, ChangePasswordPayload } from '@/types/settings.types';
+import { UserSettings, PatchedUserSettings, ChangePasswordPayload } from '@/types/settings.types';
 
 export const settingsService = {
   // GET settings
@@ -9,7 +9,7 @@ export const settingsService = {
   },
 
   // PATCH settings
-  async updateSettings(payload: UserSettings): Promise<UserSettings> {
+  async updateSettings(payload: PatchedUserSettings): Promise<UserSettings> {
     const response = await apiClient.patch<UserSettings>(
       '/api/settings/',
       payload

@@ -6,10 +6,11 @@ import { DashboardLayout } from '@/components/layout/DashboardLayout';
 // Page components
 import { LoginPage } from '@/pages/auth/LoginPage';
 import { DashboardPage } from '@/pages/dashboard/DashboardPage';
+import { AdminDashboardPage } from '@/pages/dashboard/AdminDashboardPage';
+import { TeacherDashboardPage } from '@/pages/dashboard/TeacherDashboardPage';
 import { SchedulePage } from '@/pages/schedule/SchedulePage';
 import { GradesPage } from '@/pages/grades/GradesPage';
 import { AttendancePage } from '@/pages/attendance/AttendancePage';
-import { AttendanceDetailPage } from '@/pages/attendance/AttendanceDetailPage';
 import { AssignmentsPage } from '@/pages/assignments/AssignmentsPage';
 import { RatingPage } from '@/pages/rating/RatingPage';
 import { ChatPage } from '@/pages/chat/ChatPage';
@@ -49,6 +50,13 @@ const PublicRoute: React.FC = () => {
   return isAuthenticated ? <Navigate to="/dashboard" replace /> : <Outlet />;
 };
 
+const RoleDashboardRoute: React.FC<{ role: 'admin' | 'teacher' | 'student'; element: React.ReactElement }> = ({ role, element }) => {
+  const { userInfo, user, isLoading } = useAuth();
+  if (isLoading) return <div className="min-h-screen flex items-center justify-center bg-background"><div className="h-10 w-10 border-4 border-primary border-t-transparent rounded-full animate-spin" /></div>;
+  const currentRole = userInfo?.role || user?.role;
+  return currentRole === role ? element : <Navigate to="/dashboard" replace />;
+};
+
 export const router = createBrowserRouter([
   // Public Login Route
   {
@@ -74,6 +82,9 @@ export const router = createBrowserRouter([
         path: 'dashboard',
         element: <DashboardPage />,
       },
+      { path: 'admin-dashboard', element: <RoleDashboardRoute role="admin" element={<AdminDashboardPage />} /> },
+      { path: 'teacher-dashboard', element: <RoleDashboardRoute role="teacher" element={<TeacherDashboardPage />} /> },
+      { path: 'student-dashboard', element: <RoleDashboardRoute role="student" element={<DashboardPage />} /> },
       {
         path: 'schedule',
         element: <SchedulePage />,
@@ -88,7 +99,7 @@ export const router = createBrowserRouter([
       },
       {
         path: 'attendance/groups/:groupId',
-        element: <AttendanceDetailPage />,
+        element: <Navigate to="/attendance" replace />,
       },
       {
         path: 'assignments',

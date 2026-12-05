@@ -160,7 +160,7 @@ export const GoalsPage: React.FC = () => {
                 }`}
               >
                 <div
-                  onClick={() => handleToggle(goal.id, goal.is_done)}
+                  onClick={() => handleToggle(goal.id, Boolean(goal.is_done))}
                   className="flex items-center gap-3 flex-1 cursor-pointer min-w-0"
                 >
                   <button

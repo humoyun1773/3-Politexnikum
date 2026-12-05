@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { SEO } from '@/components/common/SEO';
 import { chatService } from '@/services/chat.service';
-import { ChatMessage } from '@/types/chat.types';
+import { ChatMessage, isChatMessageMine } from '@/types/chat.types';
 import { useAuth } from '@/context/AuthContext';
 import { formatTime } from '@/lib/utils';
 
@@ -110,7 +110,7 @@ export const ChatPage: React.FC = () => {
             </div>
           ) : (
             messages.map((msg) => {
-              const isMe = msg.is_me || (user && msg.sender === user.id);
+              const isMe = isChatMessageMine(msg, user?.id);
               return (
                 <div
                   key={msg.id}

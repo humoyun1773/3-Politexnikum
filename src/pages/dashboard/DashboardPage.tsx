@@ -12,7 +12,6 @@ import {
   AlertCircle,
   CheckCircle2,
   Plus,
-  Sparkles,
   Inbox,
   Flame,
 } from 'lucide-react';
@@ -28,11 +27,13 @@ import {
   assignmentsService,
   goalsService,
   announcementsService,
+  ratingService,
 } from '@/services';
 import { DashboardData, Lesson, Grade, Assignment, Goal, Announcement } from '@/types';
 import { isAssignmentSubmitted } from '@/types/assignments.types';
 import { formatDate, formatTime } from '@/lib/utils';
 import { TeacherDashboardPage } from './TeacherDashboardPage';
+import { AdminDashboardPage } from './AdminDashboardPage';
 import {
   AreaChart,
   Area,
@@ -45,13 +46,18 @@ import {
 
 export const DashboardPage: React.FC = () => {
   const { user } = useAuth();
-  if (user?.role === 'teacher' || user?.role === 'admin') return <TeacherDashboardPage />;
+  if (user?.role === 'admin') return <AdminDashboardPage />;
+  if (user?.role === 'teacher') return <TeacherDashboardPage />;
+
   const [data, setData] = useState<DashboardData | null>(null);
   const [todayLessons, setTodayLessons] = useState<Lesson[]>([]);
+  const [nextLesson, setNextLesson] = useState<Lesson | null>(null);
   const [grades, setGrades] = useState<Grade[]>([]);
   const [assignments, setAssignments] = useState<Assignment[]>([]);
   const [goals, setGoals] = useState<Goal[]>([]);
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
+  const [myRank, setMyRank] = useState<number | null>(null);
+  const [totalRanked, setTotalRanked] = useState<number | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [newGoalText, setNewGoalText] = useState('');
   const [addingGoal, setAddingGoal] = useState(false);
@@ -63,34 +69,53 @@ export const DashboardPage: React.FC = () => {
   const loadAllDashboardData = async () => {
     setLoading(true);
     try {
-      // Fetch in parallel directly from real Swagger API
-      const [dashRes, schedRes, gradesRes, assignRes, goalsRes, annRes] =
+      const [dashRes, schedRes, nextRes, gradesRes, assignRes, goalsRes, annRes, ratingRes] =
         await Promise.allSettled([
           dashboardService.getDashboardData(),
           scheduleService.getTodaySchedule(),
+          scheduleService.getNextLesson(),
           gradesService.getGrades(),
           assignmentsService.getAssignments(),
           goalsService.getGoals(),
           announcementsService.getAnnouncements(),
+          ratingService.getRating(),
         ]);
 
       if (dashRes.status === 'fulfilled' && dashRes.value) {
-        setData(dashRes.value);
+        const d = dashRes.value;
+        setData(d);
+        if (d.today_lessons?.length) setTodayLessons(d.today_lessons);
+        if (d.recent_grades?.length) setGrades(d.recent_grades);
+        if (d.upcoming_assignments?.length || d.urgent_assignments?.length) {
+          setAssignments(d.upcoming_assignments || d.urgent_assignments || []);
+        }
+        if (d.recent_announcements?.length || d.announcements?.length) {
+          setAnnouncements(d.recent_announcements || d.announcements || []);
+        }
       }
-      if (schedRes.status === 'fulfilled') {
-        setTodayLessons(schedRes.value || []);
+      if (schedRes.status === 'fulfilled' && Array.isArray(schedRes.value)) {
+        setTodayLessons(schedRes.value);
       }
-      if (gradesRes.status === 'fulfilled') {
-        setGrades(gradesRes.value || []);
+      if (nextRes.status === 'fulfilled') {
+        setNextLesson(nextRes.value);
       }
-      if (assignRes.status === 'fulfilled') {
-        setAssignments(assignRes.value || []);
+      if (gradesRes.status === 'fulfilled' && Array.isArray(gradesRes.value)) {
+        setGrades(gradesRes.value);
       }
-      if (goalsRes.status === 'fulfilled') {
-        setGoals(goalsRes.value || []);
+      if (assignRes.status === 'fulfilled' && Array.isArray(assignRes.value)) {
+        setAssignments(assignRes.value);
       }
-      if (annRes.status === 'fulfilled') {
-        setAnnouncements(annRes.value || []);
+      if (goalsRes.status === 'fulfilled' && Array.isArray(goalsRes.value)) {
+        setGoals(goalsRes.value);
+      }
+      if (annRes.status === 'fulfilled' && Array.isArray(annRes.value)) {
+        setAnnouncements(annRes.value);
+      }
+      if (ratingRes.status === 'fulfilled' && ratingRes.value) {
+        const r = ratingRes.value;
+        if (typeof r.my_rank === 'number') setMyRank(r.my_rank);
+        else if (r.my_rank && typeof r.my_rank === 'object') setMyRank(r.my_rank.rank ?? null);
+        if (r.top?.length) setTotalRanked(r.top.length);
       }
     } finally {
       setLoading(false);
@@ -104,7 +129,6 @@ export const DashboardPage: React.FC = () => {
         prev.map((g) => (g.id === id ? { ...g, is_done: updated.is_done } : g))
       );
     } catch {
-      // fallback toggle locally
       setGoals((prev) =>
         prev.map((g) => (g.id === id ? { ...g, is_done: !currentStatus } : g))
       );
@@ -129,7 +153,6 @@ export const DashboardPage: React.FC = () => {
     }
   };
 
-  // Build chart points from real grades
   const gradeChartData =
     grades.length > 0
       ? grades.slice(-7).map((g) => ({
@@ -139,10 +162,31 @@ export const DashboardPage: React.FC = () => {
         }))
       : [];
 
-  const urgentAssignments = assignments.filter((a) => !isAssignmentSubmitted(a)).slice(0, 4);
+  const maxChartScore = gradeChartData.reduce((m, g) => Math.max(m, g.score), 0);
+  const isFivePointScale = maxChartScore <= 5;
 
-  // Profile data from API
+  const urgentAssignments = assignments.filter((a) => !isAssignmentSubmitted(a)).slice(0, 4);
   const student = data?.profile || user;
+  const computedAvgGrade =
+    data?.stats?.average_grade ??
+    data?.stats?.gpa ??
+    (grades.length > 0
+      ? Number((grades.reduce((s, g) => s + g.score, 0) / grades.length).toFixed(2))
+      : student?.gpa ?? 0);
+  const computedAttendance =
+    data?.stats?.attendance_percentage ??
+    data?.stats?.attendance_rate ??
+    data?.attendance_summary?.attendance_rate ??
+    data?.attendance_summary?.percentage ??
+    student?.attendance_percentage ??
+    0;
+  const pendingCount =
+    data?.stats?.pending_assignments ??
+    data?.stats?.unsubmitted_assignments ??
+    urgentAssignments.length;
+  const rankDisplay = myRank ?? data?.stats?.rating_position ?? student?.rating_position ?? 1;
+  const totalStudentsDisplay =
+    data?.stats?.total_students ?? totalRanked ?? student?.total_students ?? 1;
 
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
@@ -151,19 +195,33 @@ export const DashboardPage: React.FC = () => {
         description="3-Politexnikum talabalar dashboardi - GPA, dars jadvali, baholar va topshiriqlar statistikasi."
       />
 
+      {data?.greeting && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-foreground">
+            {data.greeting}
+          </h1>
+          {nextLesson && (
+            <Badge variant="outline" className="self-start sm:self-auto gap-1.5 py-1 px-3 rounded-xl text-xs">
+              <Clock className="h-3.5 w-3.5 text-primary" />
+              Keyingi dars: {nextLesson.subject} ({formatTime(nextLesson.start_time)})
+            </Badge>
+          )}
+        </div>
+      )}
+
       {/* 4 Key Stat Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* GPA */}
+        {/* GPA / O'rtacha baho */}
         <Card className="hover:border-primary/50 transition-all duration-300 shadow-sm hover:shadow-md hover:-translate-y-0.5 rounded-2xl">
           <CardContent className="p-5 flex items-center justify-between">
             <div className="space-y-1">
-              <p className="text-xs font-medium text-muted-foreground">O'rtacha GPA ko'rsatkichi</p>
+              <p className="text-xs font-medium text-muted-foreground">O'rtacha baho</p>
               <div className="flex items-baseline gap-2">
                 <span className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
-                  {student?.gpa ?? '0.00'}
+                  {loading ? '—' : computedAvgGrade}
                 </span>
                 <span className="text-xs font-semibold text-emerald-500 flex items-center">
-                  <TrendingUp className="h-3 w-3 mr-0.5" /> A'lo
+                  <TrendingUp className="h-3 w-3 mr-0.5" /> 5 ballik
                 </span>
               </div>
               <p className="text-[11px] text-muted-foreground">5.00 ballik shkala bo'yicha</p>
@@ -181,7 +239,7 @@ export const DashboardPage: React.FC = () => {
               <p className="text-xs font-medium text-muted-foreground">Davomat ko'rsatkichi</p>
               <div className="flex items-baseline gap-2">
                 <span className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
-                  {student?.attendance_percentage ?? data?.attendance_summary?.attendance_rate ?? 0}%
+                  {loading ? '—' : `${computedAttendance}%`}
                 </span>
               </div>
               <p className="text-[11px] text-muted-foreground">Darslarga to'liq qatnashish</p>
@@ -199,9 +257,9 @@ export const DashboardPage: React.FC = () => {
               <p className="text-xs font-medium text-muted-foreground">Kutilayotgan topshiriqlar</p>
               <div className="flex items-baseline gap-2">
                 <span className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
-                  {urgentAssignments.length} ta
+                  {loading ? '—' : `${pendingCount} ta`}
                 </span>
-                {urgentAssignments.length > 0 && (
+                {pendingCount > 0 && (
                   <Badge variant="warning" className="text-[10px] py-0">Faol</Badge>
                 )}
               </div>
@@ -220,10 +278,10 @@ export const DashboardPage: React.FC = () => {
               <p className="text-xs font-medium text-muted-foreground">Akademik o'rni</p>
               <div className="flex items-baseline gap-2">
                 <span className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
-                  #{student?.rating_position ?? 1}
+                  #{loading ? '—' : rankDisplay}
                 </span>
                 <span className="text-xs text-muted-foreground">
-                  / {student?.total_students ?? 1} talaba
+                  / {totalStudentsDisplay} talaba
                 </span>
               </div>
               <p className="text-[11px] text-purple-600 dark:text-purple-400 font-semibold">Reyting jadvalida</p>
@@ -275,7 +333,7 @@ export const DashboardPage: React.FC = () => {
                       </defs>
                       <CartesianGrid strokeDasharray="3 3" opacity={0.12} />
                       <XAxis dataKey="name" tick={{ fontSize: 10 }} />
-                      <YAxis domain={[50, 100]} tick={{ fontSize: 10 }} />
+                      <YAxis domain={isFivePointScale ? [1, 5] : [0, 100]} tick={{ fontSize: 10 }} />
                       <Tooltip
                         content={({ active, payload }) => {
                           if (active && payload && payload.length) {
@@ -283,7 +341,7 @@ export const DashboardPage: React.FC = () => {
                             return (
                               <div className="bg-popover border border-border p-3 rounded-xl shadow-xl text-xs">
                                 <p className="font-bold text-foreground">{item.subject}</p>
-                                <p className="text-primary font-extrabold text-sm mt-0.5">{item.score} ball</p>
+                                <p className="text-primary font-extrabold text-sm mt-0.5">{item.score} baho</p>
                                 <p className="text-[10px] text-muted-foreground mt-0.5">{item.name}</p>
                               </div>
                             );
@@ -418,7 +476,7 @@ export const DashboardPage: React.FC = () => {
             </CardContent>
           </Card>
 
-          {/* Goals Checklist with Real API calls */}
+          {/* Goals Checklist */}
           <Card className="shadow-sm rounded-2xl">
             <CardHeader className="flex flex-row items-center justify-between pb-3">
               <div>
@@ -458,7 +516,7 @@ export const DashboardPage: React.FC = () => {
                   goals.slice(0, 4).map((goal) => (
                     <div
                       key={goal.id}
-                      onClick={() => handleToggleGoal(goal.id, goal.is_done)}
+                      onClick={() => handleToggleGoal(goal.id, !!goal.is_done)}
                       className="flex items-start gap-2.5 p-2 rounded-lg hover:bg-muted/40 cursor-pointer transition-colors group"
                     >
                       <button

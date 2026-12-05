@@ -1,9 +1,9 @@
 import { apiClient } from './api';
-import { Grade } from '@/types/grades.types';
+import { Grade, GradeFilterParams } from '@/types/grades.types';
 
 export const gradesService = {
-  async getGrades(): Promise<Grade[]> {
-    const response = await apiClient.get<Grade[]>('/api/grades/');
+  async getGrades(params?: GradeFilterParams): Promise<Grade[]> {
+    const response = await apiClient.get<Grade[]>('/api/grades/', { params });
     return response.data || [];
   },
 };

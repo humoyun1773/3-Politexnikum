@@ -2,11 +2,8 @@ import { apiClient } from './api';
 import {
   AttendanceItem,
   AttendanceSummary,
+  AttendanceBySubject,
   AttendanceFilterParams,
-  TeacherGroup,
-  TeacherGroupDetail,
-  GroupAttendanceRecord,
-  SaveGroupAttendancePayload,
 } from '@/types/attendance.types';
 
 export const attendanceService = {
@@ -19,49 +16,37 @@ export const attendanceService = {
 
   async getSummary(month?: string): Promise<AttendanceSummary> {
     const response = await apiClient.get<AttendanceSummary>('/api/attendance/summary/', {
-      params: { month },
+      params: month ? { month } : undefined,
     });
     return response.data;
   },
 
-  async getBySubject(): Promise<AttendanceItem[]> {
-    const response = await apiClient.get<AttendanceItem[]>('/api/attendance/by-subject/');
-    return response.data || [];
+  async getBySubject(): Promise<AttendanceBySubject[]> {
+    const response = await apiClient.get<AttendanceBySubject[] | Record<string, AttendanceBySubject>>(
+      '/api/attendance/by-subject/'
+    );
+    const data = response.data;
+    if (Array.isArray(data)) return data;
+    if (data && typeof data === 'object') {
+      return Object.entries(data).map(([subject, stats]) => ({
+        subject: stats?.subject || subject,
+        total: stats?.total ?? 0,
+        present: stats?.present ?? 0,
+        absent: stats?.absent ?? 0,
+        late: stats?.late ?? 0,
+        percentage: stats?.percentage ?? stats?.attendance_rate ?? 0,
+      }));
+    }
+    return [];
   },
 
   async getCalendar(month?: string): Promise<AttendanceItem[]> {
-    const response = await apiClient.get<AttendanceItem[]>('/api/attendance/calendar/', {
-      params: { month },
-    });
-    return response.data || [];
-  },
-
-  async getTeacherGroups(): Promise<TeacherGroup[]> {
-    const response = await apiClient.get<TeacherGroup[]>('/api/attendance/groups/');
-    return response.data || [];
-  },
-
-  async getTeacherGroup(id: number): Promise<TeacherGroupDetail> {
-    const response = await apiClient.get<TeacherGroupDetail>(`/api/attendance/groups/${id}/`);
-    return response.data;
-  },
-
-  async getGroupRecords(id: number, month: string): Promise<GroupAttendanceRecord[]> {
-    const response = await apiClient.get<GroupAttendanceRecord[]>(
-      `/api/attendance/groups/${id}/records/`,
-      { params: { month } }
+    const response = await apiClient.get<AttendanceItem[] | AttendanceItem>(
+      '/api/attendance/calendar/',
+      { params: month ? { month } : undefined }
     );
-    return response.data || [];
-  },
-
-  async saveGroupAttendance(
-    id: number,
-    payload: SaveGroupAttendancePayload
-  ): Promise<GroupAttendanceRecord> {
-    const response = await apiClient.post<GroupAttendanceRecord>(
-      `/api/attendance/groups/${id}/records/`,
-      payload
-    );
-    return response.data;
+    const data = response.data;
+    if (Array.isArray(data)) return data;
+    return data ? [data] : [];
   },
 };

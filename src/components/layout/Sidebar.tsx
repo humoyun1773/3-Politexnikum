@@ -28,17 +28,17 @@ interface SidebarProps {
 }
 
 export const navigationItems = [
-  { name: 'Boshqaruv paneli', path: '/dashboard', icon: LayoutDashboard },
-  { name: 'Dars jadvali', path: '/schedule', icon: Calendar },
-  { name: "Baholar & O'zlashtirish", path: '/grades', icon: GraduationCap },
-  { name: 'Davomat', path: '/attendance', icon: ClipboardCheck },
-  { name: 'Topshiriqlar', path: '/assignments', icon: FileCheck2 },
-  { name: 'Talabalar reytingi', path: '/rating', icon: Trophy },
-  { name: 'Guruh muloqoti', path: '/chat', icon: MessageSquare },
-  { name: 'Elektron kutubxona', path: '/library', icon: BookOpen },
-  { name: "E'lonlar", path: '/announcements', icon: Bell },
-  { name: 'Maqsadlar', path: '/goals', icon: Target },
-  { name: 'Profil & Sozlamalar', path: '/profile', icon: User },
+  { name: 'Boshqaruv paneli', path: '/dashboard', icon: LayoutDashboard, studentOnly: false },
+  { name: 'Dars jadvali', path: '/schedule', icon: Calendar, studentOnly: true },
+  { name: "Baholar & O'zlashtirish", path: '/grades', icon: GraduationCap, studentOnly: true },
+  { name: 'Davomat', path: '/attendance', icon: ClipboardCheck, studentOnly: true },
+  { name: 'Topshiriqlar', path: '/assignments', icon: FileCheck2, studentOnly: true },
+  { name: 'Talabalar reytingi', path: '/rating', icon: Trophy, studentOnly: true },
+  { name: 'Guruh muloqoti', path: '/chat', icon: MessageSquare, studentOnly: true },
+  { name: 'Elektron kutubxona', path: '/library', icon: BookOpen, studentOnly: false },
+  { name: "E'lonlar", path: '/announcements', icon: Bell, studentOnly: false },
+  { name: 'Maqsadlar', path: '/goals', icon: Target, studentOnly: true },
+  { name: 'Profil & Sozlamalar', path: '/profile', icon: User, studentOnly: false },
 ];
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -50,6 +50,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+
+  const isStaff = user?.role === 'teacher' || user?.role === 'admin';
+  const visibleItems = isStaff
+    ? navigationItems.filter((item) => !item.studentOnly)
+    : navigationItems;
+
+  const displayName =
+    user?.full_name || `${user?.first_name || ''} ${user?.last_name || ''}`.trim() || user?.username || 'Talaba';
+  const roleSubtitle =
+    user?.group || (user?.role === 'admin' ? 'Administrator' : user?.role === 'teacher' ? "O'qituvchi" : 'Talaba');
 
   const handleLogout = () => {
     logout();
@@ -117,7 +127,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Navigation Links */}
       <nav className="flex-1 overflow-y-auto px-2.5 py-3 space-y-1 scrollbar-thin">
-        {navigationItems.map((item) => {
+        {visibleItems.map((item) => {
           const Icon = item.icon;
           const isActive = location.pathname === item.path;
 
@@ -169,13 +179,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <div className="flex flex-col items-center gap-2">
             <NavLink
               to="/profile"
-              title={`${user?.first_name || 'Talaba'} (${user?.group || '301-AT'})`}
+              title={`${displayName} (${roleSubtitle})`}
               className="hover:opacity-90 transition-opacity"
             >
               <Avatar className="h-9 w-9 ring-1 ring-slate-200 dark:ring-zinc-700 mx-auto">
-                <AvatarImage src={user?.avatar} alt={user?.first_name} />
+                <AvatarImage src={user?.avatar} alt={displayName} />
                 <AvatarFallback className="bg-primary/10 text-primary font-bold text-xs">
-                  {user?.first_name?.[0] || 'T'}
+                  {displayName?.[0]?.toUpperCase() || 'T'}
                 </AvatarFallback>
               </Avatar>
             </NavLink>
@@ -191,17 +201,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <div className="flex items-center justify-between p-2 rounded-xl bg-white/20 dark:bg-white/8 border border-white/25 dark:border-white/10 backdrop-blur-sm">
             <NavLink to="/profile" className="flex items-center gap-2.5 min-w-0 flex-1 hover:opacity-90 transition-opacity">
               <Avatar className="h-8 w-8 ring-1 ring-slate-200 dark:ring-zinc-700 shrink-0">
-                <AvatarImage src={user?.avatar} alt={user?.first_name} />
+                <AvatarImage src={user?.avatar} alt={displayName} />
                 <AvatarFallback className="bg-primary/10 text-primary font-bold text-xs">
-                  {user?.first_name?.[0] || 'T'}
+                  {displayName?.[0]?.toUpperCase() || 'T'}
                 </AvatarFallback>
               </Avatar>
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-semibold text-slate-900 dark:text-zinc-100 truncate">
-                  {user?.first_name ? `${user.first_name} ${user.last_name || ''}` : 'Talaba'}
+                  {displayName}
                 </p>
                 <p className="text-[11px] text-slate-500 dark:text-zinc-400 truncate">
-                  {user?.group || '301-AT'}
+                  {roleSubtitle}
                 </p>
               </div>
             </NavLink>
