@@ -12,8 +12,10 @@ export const authService = {
     const response = await apiClient.post<LoginResponse>(
       '/api/auth/login/',
       {
-        // Django SimpleJWT expects `username` (see schema.json TokenObtainPair).
+        // Swagger uses `username`; the deployed backend has also used `login`.
+        // Sending both keeps the client compatible with both serializer versions.
         username: credentials.login,
+        login: credentials.login,
         password: credentials.password,
       }
     );
