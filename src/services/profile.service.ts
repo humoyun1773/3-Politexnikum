@@ -40,9 +40,9 @@ export function mapStudentToProfile(
 }
 
 export const profileService = {
-  // GET: Talaba profil ma'lumotlarini olish (/api/me/)
+  // GET: Talaba/profil ma'lumotlarini olish (Swagger: /api/profile/)
   async getProfile(userInfo?: UserInfo | null): Promise<StudentProfile> {
-    const response = await apiClient.get<Student>('/api/me/');
+    const response = await apiClient.get<Student>('/api/profile/');
     return mapStudentToProfile(response.data, userInfo);
   },
 
@@ -51,7 +51,7 @@ export const profileService = {
     payload: UpdateProfilePayload | FormData,
     userInfo?: UserInfo | null
   ): Promise<StudentProfile> {
-    const response = await apiClient.patch<Student>('/api/me/', payload);
+    const response = await apiClient.patch<Student>('/api/profile/', payload);
     return mapStudentToProfile(response.data, userInfo);
   },
 
@@ -59,13 +59,13 @@ export const profileService = {
   async uploadAvatar(file: File, userInfo?: UserInfo | null): Promise<StudentProfile> {
     const formData = new FormData();
     formData.append('avatar', file);
-    const response = await apiClient.patch<Student>('/api/me/', formData);
+    const response = await apiClient.patch<Student>('/api/profile/', formData);
     return mapStudentToProfile(response.data, userInfo);
   },
 
   // PATCH: Profil rasmini o'chirish
   async deleteAvatar(userInfo?: UserInfo | null): Promise<StudentProfile> {
-    const response = await apiClient.patch<Student>('/api/me/', {
+    const response = await apiClient.patch<Student>('/api/profile/', {
       avatar: null,
     });
     return mapStudentToProfile(response.data, userInfo);

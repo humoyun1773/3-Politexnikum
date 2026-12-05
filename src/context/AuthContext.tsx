@@ -16,23 +16,6 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const getUserFromAccessToken = (token: string, fallbackUsername: string): UserInfo => {
-  try {
-    const payload = token.split('.')[1];
-    const decoded = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/')));
-    const roles = Array.isArray(decoded.roles) ? decoded.roles : [];
-    const role = decoded.role || roles[0] || 'student';
-    return {
-      id: Number(decoded.user_id ?? decoded.id ?? 0),
-      username: decoded.username || fallbackUsername,
-      role,
-      roles: roles.length ? roles : [role],
-    };
-  } catch {
-    return { id: 0, username: fallbackUsername, role: 'student', roles: ['student'] };
-  }
-};
-
 const buildProfileFromUserInfo = (info: UserInfo): StudentProfile =>
   mapStudentToProfile(
     {
@@ -91,9 +74,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setIsLoading(true);
     try {
       const res = await authService.login(credentials);
-      // The backend schema returns tokens only. Use an optional custom user
-      // object when present, otherwise read the JWT claims without /auth/me/.
-      const info = res.user || getUserFromAccessToken(res.access, credentials.login);
+      // Swagger returns tokens only; fetch the profile once to obtain the
+      // authoritative admin/teacher/student role.
+      const info = res.user || (await authService.getMe());
       setUserInfo(info);
       setIsAuthenticated(true);
       setUser(buildProfileFromUserInfo(info));
