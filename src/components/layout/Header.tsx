@@ -44,14 +44,16 @@ export const Header: React.FC<HeaderProps> = ({
   isSidebarCollapsed = false,
   title,
 }) => {
-  const { user, logout } = useAuth();
+  const { user, isAuthenticated, logout } = useAuth();
   const navigate = useNavigate();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [unreadCount, setUnreadCount] = useState<number>(0);
   const [searchOpen, setSearchOpen] = useState<boolean>(false);
 
   useEffect(() => {
-    loadNotifications();
+    if (isAuthenticated) {
+      loadNotifications();
+    }
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
@@ -61,16 +63,14 @@ export const Header: React.FC<HeaderProps> = ({
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [isAuthenticated]);
 
   const loadNotifications = async () => {
     try {
-      const [data, count] = await Promise.all([
-        notificationsService.getNotifications(),
-        notificationsService.getUnreadCount(),
-      ]);
-      setNotifications(Array.isArray(data) ? data : []);
-      setUnreadCount(typeof count === 'number' ? count : 0);
+      const data = await notificationsService.getNotifications();
+      const list = Array.isArray(data) ? data : [];
+      setNotifications(list);
+      setUnreadCount(list.filter((n) => n.is_read === false).length);
     } catch {
       setNotifications([]);
       setUnreadCount(0);

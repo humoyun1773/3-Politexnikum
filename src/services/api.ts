@@ -1,4 +1,4 @@
-import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
+import axios, { AxiosError, AxiosRequestConfig, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 
 // Use relative URL in development so Vite proxy handles /api without CORS errors
 export const API_BASE_URL = import.meta.env.DEV
@@ -12,6 +12,32 @@ export const apiClient = axios.create({
   },
   timeout: 15000,
 });
+
+// In-flight GET deduplication so identical concurrent GET requests only hit the network once
+const inFlightGets = new Map<string, Promise<AxiosResponse<any>>>();
+const rawGet = apiClient.get.bind(apiClient);
+
+function buildGetKey(url: string, config?: AxiosRequestConfig): string {
+  const token = localStorage.getItem('access_token') || '';
+  const params = config?.params ? JSON.stringify(config.params) : '';
+  return `${url}|${params}|${token.slice(-12)}`;
+}
+
+apiClient.get = function deduplicatedGet<T = any, R = AxiosResponse<T>, D = any>(
+  url: string,
+  config?: AxiosRequestConfig<D>
+): Promise<R> {
+  const key = buildGetKey(url, config);
+  const existing = inFlightGets.get(key);
+  if (existing) {
+    return existing as Promise<R>;
+  }
+  const promise = rawGet<T, R, D>(url, config).finally(() => {
+    inFlightGets.delete(key);
+  });
+  inFlightGets.set(key, promise as Promise<AxiosResponse<any>>);
+  return promise as unknown as Promise<R>;
+};
 
 // Request interceptor to attach JWT token and let browser set multipart boundary for FormData
 apiClient.interceptors.request.use(

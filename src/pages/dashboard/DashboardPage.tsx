@@ -23,11 +23,7 @@ import { useAuth } from '@/context/AuthContext';
 import {
   dashboardService,
   scheduleService,
-  gradesService,
-  assignmentsService,
   goalsService,
-  announcementsService,
-  ratingService,
 } from '@/services';
 import { DashboardData, Lesson, Grade, Assignment, Goal, Announcement } from '@/types';
 import { isAssignmentSubmitted } from '@/types/assignments.types';
@@ -81,55 +77,36 @@ const StudentDashboardContent: React.FC = () => {
   const loadAllDashboardData = async () => {
     setLoading(true);
     try {
-      const [dashRes, schedRes, nextRes, gradesRes, assignRes, goalsRes, annRes, ratingRes] =
-        await Promise.allSettled([
-          dashboardService.getDashboardData(),
-          scheduleService.getTodaySchedule(),
-          scheduleService.getNextLesson(),
-          gradesService.getGrades(),
-          assignmentsService.getAssignments(),
-          goalsService.getGoals(),
-          announcementsService.getAnnouncements(),
-          ratingService.getRating(),
-        ]);
+      const [dashRes, schedRes, goalsRes] = await Promise.allSettled([
+        dashboardService.getDashboardData(),
+        scheduleService.getTodaySchedule(),
+        goalsService.getGoals(),
+      ]);
 
       if (dashRes.status === 'fulfilled' && dashRes.value) {
         const d = dashRes.value;
         setData(d);
-        if (Array.isArray(d.today_lessons) && d.today_lessons.length) setTodayLessons(d.today_lessons);
-        if (Array.isArray(d.recent_grades) && d.recent_grades.length) setGrades(d.recent_grades);
+        if (Array.isArray(d.today_lessons)) setTodayLessons(d.today_lessons);
+        if (d.next_lesson && typeof d.next_lesson === 'object') setNextLesson(d.next_lesson);
+        if (Array.isArray(d.recent_grades)) setGrades(d.recent_grades);
         const dashAssign = d.upcoming_assignments || d.urgent_assignments;
-        if (Array.isArray(dashAssign) && dashAssign.length) {
-          setAssignments(dashAssign);
-        }
+        if (Array.isArray(dashAssign)) setAssignments(dashAssign);
         const dashAnn = d.recent_announcements || d.announcements;
-        if (Array.isArray(dashAnn) && dashAnn.length) {
-          setAnnouncements(dashAnn);
-        }
+        if (Array.isArray(dashAnn)) setAnnouncements(dashAnn);
+        if (d.stats?.rating_position !== undefined) setMyRank(toNum(d.stats.rating_position, 0) || null);
+        if (d.stats?.total_students !== undefined) setTotalRanked(toNum(d.stats.total_students, 0) || null);
       }
+
       if (schedRes.status === 'fulfilled' && Array.isArray(schedRes.value)) {
         setTodayLessons(schedRes.value);
+        const now = new Date();
+        const nowTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        const upcoming = schedRes.value.find((l) => (l.start_time || '').slice(0, 5) >= nowTime);
+        if (upcoming) setNextLesson(upcoming);
       }
-      if (nextRes.status === 'fulfilled') {
-        setNextLesson(nextRes.value);
-      }
-      if (gradesRes.status === 'fulfilled' && Array.isArray(gradesRes.value)) {
-        setGrades(gradesRes.value);
-      }
-      if (assignRes.status === 'fulfilled' && Array.isArray(assignRes.value)) {
-        setAssignments(assignRes.value);
-      }
+
       if (goalsRes.status === 'fulfilled' && Array.isArray(goalsRes.value)) {
         setGoals(goalsRes.value);
-      }
-      if (annRes.status === 'fulfilled' && Array.isArray(annRes.value)) {
-        setAnnouncements(annRes.value);
-      }
-      if (ratingRes.status === 'fulfilled' && ratingRes.value) {
-        const r = ratingRes.value;
-        if (typeof r.my_rank === 'number') setMyRank(r.my_rank);
-        else if (r.my_rank && typeof r.my_rank === 'object') setMyRank(toNum(r.my_rank.rank, 0) || null);
-        if (Array.isArray(r.top) && r.top.length) setTotalRanked(r.top.length);
       }
     } finally {
       setLoading(false);

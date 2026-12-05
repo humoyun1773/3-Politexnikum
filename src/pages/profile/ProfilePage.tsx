@@ -36,7 +36,7 @@ import { UserSettings, LanguageEnum } from '@/types/settings.types';
 import { StudentProfile } from '@/types/profile.types';
 
 export const ProfilePage: React.FC = () => {
-  const { user, userInfo, refreshUser, updateUser } = useAuth();
+  const { user, userInfo, updateUser } = useAuth();
   const { theme, setTheme } = useTheme();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -174,7 +174,6 @@ export const ProfilePage: React.FC = () => {
       );
       setProfile(updated);
       updateUser(updated);
-      await refreshUser();
       setProfileSuccess(true);
       setTimeout(() => setProfileSuccess(false), 3000);
     } catch (err: any) {

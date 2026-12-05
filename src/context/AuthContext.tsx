@@ -1,7 +1,7 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { StudentProfile, UserInfo } from '@/types/profile.types';
 import { authService } from '@/services/auth.service';
-import { mapStudentToProfile, profileService } from '@/services/profile.service';
+import { mapStudentToProfile } from '@/services/profile.service';
 
 interface AuthContextType {
   user: StudentProfile | null;
@@ -15,9 +15,6 @@ interface AuthContextType {
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
-
-const isStudentRole = (info?: UserInfo | null): boolean =>
-  Boolean(info && (info.role === 'student' || info.roles?.includes('student')));
 
 const buildProfileFromUserInfo = (info: UserInfo): StudentProfile =>
   mapStudentToProfile(
@@ -35,17 +32,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [userInfo, setUserInfo] = useState<UserInfo | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
-
-  const loadUserDetails = async (info: UserInfo): Promise<StudentProfile> => {
-    if (isStudentRole(info)) {
-      try {
-        return await profileService.getProfile(info);
-      } catch {
-        return buildProfileFromUserInfo(info);
-      }
-    }
-    return buildProfileFromUserInfo(info);
-  };
+  const didInitRef = useRef(false);
 
   const checkAuth = async () => {
     setIsLoading(true);
@@ -55,8 +42,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const info = await authService.getMe();
         setUserInfo(info);
         setIsAuthenticated(true);
-        const profile = await loadUserDetails(info);
-        setUser(profile);
+        // /api/auth/me/ already identifies the session. Do not request /api/me/
+        // here as well; the full profile is loaded only on the Profile page.
+        setUser(buildProfileFromUserInfo(info));
       } catch (err: any) {
         if (err?.response?.status === 401) {
           authService.logout();
@@ -77,6 +65,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   useEffect(() => {
+    if (didInitRef.current) return;
+    didInitRef.current = true;
     checkAuth();
   }, []);
 
@@ -84,11 +74,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setIsLoading(true);
     try {
       const res = await authService.login(credentials);
+      // The login response includes the authenticated user, so this flow stays
+      // to one network request. The fallback is only for older backends that
+      // do not return `user` in the login response.
       const info = res.user || (await authService.getMe());
       setUserInfo(info);
       setIsAuthenticated(true);
-      const profile = await loadUserDetails(info);
-      setUser(profile);
+      setUser(buildProfileFromUserInfo(info));
     } catch (err) {
       setIsAuthenticated(false);
       setUser(null);
@@ -110,8 +102,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       const info = await authService.getMe();
       setUserInfo(info);
-      const profile = await loadUserDetails(info);
-      setUser(profile);
+      setUser(buildProfileFromUserInfo(info));
     } catch {
       // ignore
     }
