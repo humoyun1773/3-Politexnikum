@@ -25,16 +25,23 @@ export const authService = {
   },
 
   async getMe(): Promise<UserInfo> {
-    const response = await apiClient.get<any>('/api/profile/');
-    const data = response.data?.user || response.data?.profile || response.data;
-    return {
-      id: Number(data?.id ?? 0),
-      username: data?.username || data?.login || '',
-      role: data?.role || data?.user_role || data?.roles?.[0] || 'student',
-      roles: Array.isArray(data?.roles)
-        ? data.roles
-        : [data?.role || data?.user_role || 'student'],
-    };
+    try {
+      const response = await apiClient.get<UserInfo>('/api/auth/me/');
+      return response.data;
+    } catch (authMeError: any) {
+      // Some deployed Swagger versions expose the current user through the
+      // profile endpoint instead of /auth/me/.
+      if (authMeError?.response?.status === 401) throw authMeError;
+      const response = await apiClient.get<any>('/api/profile/');
+      const data = response.data?.user || response.data?.profile || response.data;
+      const role = data?.role || data?.user_role || data?.roles?.[0] || 'student';
+      return {
+        id: Number(data?.id ?? 0),
+        username: data?.username || data?.login || '',
+        role,
+        roles: Array.isArray(data?.roles) ? data.roles : [role],
+      };
+    }
   },
 
   async refreshToken(payload: TokenRefreshRequest): Promise<TokenRefreshResponse> {
