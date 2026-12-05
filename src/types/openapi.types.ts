@@ -122,7 +122,7 @@ export interface LoginInput {
 export interface LoginResponse {
   access: string;
   refresh: string;
-  user: UserInfo;
+  user?: UserInfo;
 }
 
 export interface Notification {

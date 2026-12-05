@@ -12,7 +12,8 @@ export const authService = {
     const response = await apiClient.post<LoginResponse>(
       '/api/auth/login/',
       {
-        login: credentials.login,
+        // Django SimpleJWT expects `username` (see schema.json TokenObtainPair).
+        username: credentials.login,
         password: credentials.password,
       }
     );
