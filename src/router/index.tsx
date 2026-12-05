@@ -53,7 +53,9 @@ const PublicRoute: React.FC = () => {
 const RoleDashboardRoute: React.FC<{ role: 'admin' | 'teacher' | 'student'; element: React.ReactElement }> = ({ role, element }) => {
   const { userInfo, user, isLoading } = useAuth();
   if (isLoading) return <div className="min-h-screen flex items-center justify-center bg-background"><div className="h-10 w-10 border-4 border-primary border-t-transparent rounded-full animate-spin" /></div>;
-  const currentRole = userInfo?.role || user?.role;
+  const currentRole = String(
+    userInfo?.role || userInfo?.roles?.[0] || user?.role || 'student'
+  ).toLowerCase();
   return currentRole === role ? element : <Navigate to="/dashboard" replace />;
 };
 

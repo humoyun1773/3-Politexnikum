@@ -66,6 +66,7 @@ const StudentDashboardContent: React.FC = () => {
   const [myRank, setMyRank] = useState<number | null>(null);
   const [totalRanked, setTotalRanked] = useState<number | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [newGoalText, setNewGoalText] = useState('');
   const [addingGoal, setAddingGoal] = useState(false);
 
@@ -75,6 +76,7 @@ const StudentDashboardContent: React.FC = () => {
 
   const loadAllDashboardData = async () => {
     setLoading(true);
+    setLoadError(null);
     try {
       // The dashboard endpoint already contains today's lessons, next lesson,
       // announcements and goals. Keep initial dashboard load to one request.
@@ -93,6 +95,9 @@ const StudentDashboardContent: React.FC = () => {
         if (Array.isArray(d.goals)) setGoals(d.goals);
         if (d.stats?.rating_position !== undefined) setMyRank(toNum(d.stats.rating_position, 0) || null);
         if (d.stats?.total_students !== undefined) setTotalRanked(toNum(d.stats.total_students, 0) || null);
+      } else if (dashRes.status === 'rejected') {
+        const status = dashRes.reason?.response?.status;
+        setLoadError(status ? `Dashboard API xatosi: ${status}` : 'Dashboard maʼlumotlarini yuklab bo‘lmadi');
       }
 
     } finally {
@@ -190,6 +195,14 @@ const StudentDashboardContent: React.FC = () => {
         title="Boshqaruv paneli"
         description="3-Politexnikum talabalar dashboardi - GPA, dars jadvali, baholar va topshiriqlar statistikasi."
       />
+
+      {loadError && (
+        <Card className="border-destructive/30 bg-destructive/5">
+          <CardContent className="p-4 text-sm text-destructive">
+            {loadError}. Token yoki backend server holatini tekshiring.
+          </CardContent>
+        </Card>
+      )}
 
       {(greetingTitle || nextLesson) && (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -585,7 +598,7 @@ const StudentDashboardContent: React.FC = () => {
 
 export const DashboardPage: React.FC = () => {
   const { user, userInfo } = useAuth();
-  const role = userInfo?.role ?? user?.role;
+  const role = String(userInfo?.role || userInfo?.roles?.[0] || user?.role || 'student').toLowerCase();
   if (role === 'admin') return <AdminDashboardPage />;
   if (role === 'teacher') return <TeacherDashboardPage />;
   return <StudentDashboardContent />;
