@@ -12,8 +12,9 @@ export const authService = {
     const response = await apiClient.post<LoginResponse>(
       '/api/auth/login/',
       {
-        // Swagger TokenObtainPair accepts exactly these credential fields.
-        username: credentials.login,
+        // The deployed backend accepts `login` (the live endpoint returns
+        // 401 for invalid login credentials and 400 for `username`).
+        login: credentials.login,
         password: credentials.password,
       }
     );
