@@ -46,7 +46,7 @@ export const profileService = {
     return mapStudentToProfile(response.data, userInfo);
   },
 
-  // PATCH: Talaba profilini qisman yangilash (/api/me/)
+  // PATCH: Talaba yoki xodim profilini qisman yangilash (Swagger: /api/profile/)
   async updateProfile(
     payload: UpdateProfilePayload | FormData,
     userInfo?: UserInfo | null

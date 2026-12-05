@@ -156,7 +156,7 @@ export const TeacherDashboardPage: React.FC = () => {
             <div className="mb-5 flex items-center justify-between">
               <div>
                 <h2 className="font-bold">Elektron kutubxona</h2>
-                <p className="text-xs text-muted-foreground">GET /api/books/</p>
+                <p className="text-xs text-muted-foreground">GET /api/library/</p>
               </div>
               <NavLink to="/library" className="text-xs font-semibold text-primary">
                 Barchasi

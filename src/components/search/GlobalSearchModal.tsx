@@ -39,7 +39,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({ open, onOp
       setIsSearching(true);
       try {
         if (isStaff) {
-          // Staff roles can search library books via /api/books/?q=
+          // Staff roles can search library books via Swagger's /api/library/?q=
           const books = await libraryService.getBooks(trimmed);
           setResults({ subjects: [], lessons: [], assignments: [], books: books || [], announcements: [] });
         } else {

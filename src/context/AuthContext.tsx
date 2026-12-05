@@ -42,8 +42,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const info = await authService.getMe();
         setUserInfo(info);
         setIsAuthenticated(true);
-        // /api/auth/me/ already identifies the session. Do not request /api/me/
-        // here as well; the full profile is loaded only on the Profile page.
+        // /api/profile/ identifies the current session and returns its role.
+        // Do not request a second profile endpoint during auth restoration.
         setUser(buildProfileFromUserInfo(info));
       } catch (err: any) {
         if (err?.response?.status === 401) {

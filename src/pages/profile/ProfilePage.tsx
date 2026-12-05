@@ -402,7 +402,7 @@ export const ProfilePage: React.FC = () => {
                     <CardHeader>
                       <CardTitle className="text-base font-bold">Shaxsiy ma'lumotlarni yangilash</CardTitle>
                       <CardDescription className="text-xs">
-                        PATCH /api/me/ orqali ism, familiya va profil rasmini tahrirlang
+                        PATCH /api/profile/ orqali ism, familiya va profil rasmini tahrirlang
                       </CardDescription>
                     </CardHeader>
                     <CardContent>
@@ -535,7 +535,7 @@ export const ProfilePage: React.FC = () => {
                   <CardHeader>
                     <CardTitle className="text-base font-bold">Hisob ma'lumotlari</CardTitle>
                     <CardDescription className="text-xs">
-                      GET /api/auth/me/ orqali olingan foydalanuvchi ma'lumotlari
+                      GET /api/profile/ orqali olingan foydalanuvchi ma'lumotlari
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-4 text-sm">
@@ -550,7 +550,7 @@ export const ProfilePage: React.FC = () => {
                       </div>
                     </div>
                     <p className="text-xs text-muted-foreground">
-                      Talaba profili tahrirlash (<code>/api/me/</code>) faqat talaba hisoblari uchun mavjud. Sozlamalar va parolni yangilash barcha rollar uchun ishlaydi.
+                      Profil tahrirlash (<code>/api/profile/</code>) faqat backend ruxsat bergan rollar uchun mavjud. Sozlamalar va parolni yangilash barcha rollar uchun ishlaydi.
                     </p>
                   </CardContent>
                 </Card>
